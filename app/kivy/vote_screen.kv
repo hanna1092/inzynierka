@@ -1,0 +1,12 @@
+<VoteScreen>:
+    name: 'vote'
+    BoxLayout:
+        orientation: 'vertical'
+        Label:
+            text: 'Co myslisz o...?' 
+        TextInput:
+            id: opinion_input
+            hint_text: 'Twoja opinia'
+        Button:
+            text: 'Przeslij'
+            on_press: root.vote()

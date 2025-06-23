@@ -1,0 +1,14 @@
+<LoginScreen>:
+    name: 'login'
+    BoxLayout:
+        orientation: 'vertical'
+        TextInput:
+            id: email_input
+            hint_text: 'E-mail'
+        TextInput:
+            id: password_input
+            hint_text: 'Password'
+            password: True
+        Button:
+            text: 'Login'
+            on_press: root.login()

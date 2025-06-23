@@ -1,0 +1,26 @@
+<RegisterScreen>:
+    name: 'register'
+    BoxLayout:
+        orientation: 'vertical'
+        TextInput:
+            id: name_input
+            hint_text: 'Name'
+        TextInput:
+            id: last_name_input
+            hint_text: 'Last Name'
+        TextInput:
+            id: email_input
+            hint_text: 'E-mail'
+        TextInput:
+            id: street_input
+            hint_text: 'Street'
+        TextInput:
+            id: town_input
+            hint_text: 'Town'
+        TextInput:
+            id: password_input
+            hint_text: 'Password'
+            password: True
+        Button:
+            text: 'Register'
+            on_press: root.register()
