@@ -1,2 +1,62 @@
-__pycache__
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Cython debug symbols
+cython_debug/
+
+# Kivy config files (opcjonalnie)
+.kivy/
+
+# Kivy logs (jeśli masz własny katalog)
+logs/
+*.log
+
+# Local database files (jeśli używasz SQLite lokalnie)
+*.sqlite
+*.db
+
+# Environments (np. virtualenv, pipenv)
+env/
+venv/
+ENV/
+.venv/
+.Python
+pip-selfcheck.json
+
+# VS Code / PyCharm / inne IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# System pliki
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build / dist (jeśli tworzysz apk z Buildozer, pyinstaller itd.)
+build/
+bin/
+dist/
+*.spec
+
+# Buildozer (Android build system)
+.buildozer/
+*.apk
+
+# PyInstaller
+*.exe
+
+# Test coverage
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.cache/
+pytest_cache/
+
+# Personal config (opcjonalnie)
 .env
+*.env
