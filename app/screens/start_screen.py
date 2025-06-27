@@ -8,3 +8,5 @@ class StartScreen(Screen):
         self.manager.current = 'login'
     def register(self):
         self.manager.current = 'register'
+    def create(self):
+        self.manager.current = 'create'

@@ -1,26 +1,42 @@
 <RegisterScreen>:
     name: 'register'
-    BoxLayout:
+    MDBoxLayout:
         orientation: 'vertical'
-        TextInput:
+
+        MDTextField:
             id: name_input
             hint_text: 'Name'
-        TextInput:
+
+        MDTextField:
             id: last_name_input
             hint_text: 'Last Name'
-        TextInput:
+
+        MDTextField:
             id: email_input
             hint_text: 'E-mail'
-        TextInput:
+            validator: "email"
+            on_text:
+                root.check_email_validity()
+
+        MDTextField:
             id: street_input
             hint_text: 'Street'
-        TextInput:
+
+        MDTextField:
             id: town_input
             hint_text: 'Town'
-        TextInput:
+
+        MDTextField:
             id: password_input
             hint_text: 'Password'
             password: True
-        Button:
+
+        MDRaisedButton:
+            id: register_button
             text: 'Register'
-            on_press: root.register()
+            on_release: root.register()
+            disabled: True  
+
+        MDRaisedButton:
+            text: 'Back'
+            on_release: root.back()

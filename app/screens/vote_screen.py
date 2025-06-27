@@ -1,8 +1,8 @@
-from kivy.uix.screenmanager import Screen
+from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 
 Builder.load_file("kivy/vote_screen.kv")
 
-class VoteScreen(Screen):
+class VoteScreen(MDScreen):
     def vote(self):
         pass

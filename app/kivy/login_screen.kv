@@ -1,14 +1,24 @@
 <LoginScreen>:
     name: 'login'
-    BoxLayout:
+    MDBoxLayout:
         orientation: 'vertical'
-        TextInput:
+
+        MDTextField:
             id: email_input
             hint_text: 'E-mail'
-        TextInput:
+            icon_right: "email"
+            validator: "email"
+
+        MDTextField:
             id: password_input
             hint_text: 'Password'
             password: True
-        Button:
+            icon_right: "lock"
+
+        MDRaisedButton:
             text: 'Login'
-            on_press: root.login()
+            on_release: root.login()
+
+        MDRaisedButton:
+            text: 'Back'
+            on_release: root.back()

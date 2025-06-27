@@ -69,6 +69,7 @@ def check_email(email):
     cursor.execute("SELECT email FROM users WHERE email = ?", (email,))
     result = cursor.fetchone()
     conn.close()
-    if not result:
+    if result:
         return False
     return True
+

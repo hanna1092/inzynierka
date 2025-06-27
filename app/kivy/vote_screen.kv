@@ -1,12 +1,16 @@
 <VoteScreen>:
     name: 'vote'
-    BoxLayout:
+    MDBoxLayout:
         orientation: 'vertical'
-        Label:
-            text: 'Co myslisz o...?' 
-        TextInput:
+
+        MDLabel:
+            text: 'Co myślisz o...?'
+
+        MDTextField:
             id: opinion_input
             hint_text: 'Twoja opinia'
-        Button:
-            text: 'Przeslij'
-            on_press: root.vote()
+            multiline: True
+
+        MDRaisedButton:
+            text: 'Prześlij'
+            on_release: root.vote()

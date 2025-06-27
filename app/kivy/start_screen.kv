@@ -1,10 +1,18 @@
 <StartScreen>:
     name: 'start'
-    BoxLayout:
+
+    MDBoxLayout:
         orientation: 'vertical'
-        Button:
+
+        MDRaisedButton:
             text: 'Login'
-            on_press: root.login()
-        Button:
+            on_release: root.login()
+
+        MDRaisedButton:
             text: 'Register'
-            on_press: root.register()
+            on_release: root.register()
+
+        MDRaisedButton:
+            text: 'Create Vote'
+            on_release: root.create()
+

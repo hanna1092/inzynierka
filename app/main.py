@@ -1,12 +1,13 @@
-from kivy.app import App
+from kivymd.app import MDApp
 from kivy.uix.screenmanager import ScreenManager
 from screens.login_screen import LoginScreen
 from screens.vote_screen import VoteScreen
 from screens.start_screen import StartScreen
 from screens.register_screen import RegisterScreen
+from screens.create_vote_screen import CreateVoteScreen
 from database import init_db
 
-class App(App):
+class App(MDApp):
     def build(self):
         init_db()
         sm = ScreenManager()
@@ -14,6 +15,7 @@ class App(App):
         sm.add_widget(LoginScreen(name='login'))
         sm.add_widget(VoteScreen(name='vote'))
         sm.add_widget(RegisterScreen(name='register'))
+        sm.add_widget(CreateVoteScreen(name='create'))
         return sm
     
 if __name__ == '__main__':

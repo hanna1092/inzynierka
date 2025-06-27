@@ -1,0 +1,14 @@
+<CreateVoteScreen>:
+    name: 'create'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTextField:
+            id: topic
+            hint_text: 'Topic'
+        
+        MDTextField:
+            id: field
+            hint_text: "Choose start and end date"
+            on_focus: if self.focus: root.show_date_picker()
+

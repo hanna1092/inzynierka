@@ -1,4 +1,4 @@
-from kivy.uix.screenmanager import Screen
+from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
@@ -7,7 +7,7 @@ from database import save_user, check_email
 
 Builder.load_file("kivy/register_screen.kv")
 
-class RegisterScreen(Screen):
+class RegisterScreen(MDScreen):
     def register(self):
         name = self.ids.name_input.text
         last_name = self.ids.last_name_input.text
@@ -16,7 +16,7 @@ class RegisterScreen(Screen):
         town = self.ids.town_input.text
         password = self.ids.password_input.text
         
-        valid, message = self.check_fields(name, last_name, email, street, town, password)
+        valid, message = self.check_fields(name, last_name, email, password, street, town)
         if not valid:
             self.show_popup(message)
             return 
@@ -28,7 +28,7 @@ class RegisterScreen(Screen):
         if not valid:
             self.show_popup(message)
             return
-        save_user(name, last_name, email, street, town, password)
+        save_user(name, last_name, email, password, street, town)
         self.show_popup("Registered successfully!")
         self.manager.current = 'start'
 
@@ -48,8 +48,19 @@ class RegisterScreen(Screen):
             return False, "Email is already used!"
         return True, ""
     
+    def check_email_validity(self):
+        email_field = self.ids.email_input
+        register_btn = self.ids.register_button
+        if not email_field.error:
+            register_btn.disabled = False
+        else:
+            register_btn.disabled = True
+    
     def show_popup(self, message):
         popup = Popup(title = "Register",
                       content = Label(text=message),
                       size_hint=(0.8, 0.3))
         popup.open()
+
+    def back(self):
+        self.manager.current = 'start'
