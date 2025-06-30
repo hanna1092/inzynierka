@@ -1,14 +1,43 @@
 <CreateVoteScreen>:
     name: 'create'
-    MDBoxLayout:
-        orientation: 'vertical'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
 
-        MDTextField:
-            id: topic
-            hint_text: 'Topic'
+            MDTextField:
+                id: topic
+                multiline: True
+                hint_text: 'Topic'
         
-        MDTextField:
-            id: field
-            hint_text: "Choose start and end date"
-            on_focus: if self.focus: root.show_date_picker()
+            MDTextField:
+                id: field
+                hint_text: "Choose start and end date"
+                on_focus: if self.focus: root.show_date_picker()
+
+            MDBoxLayout:
+                id: town_container
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+            MDRaisedButton:
+                text: "Add Town"
+                on_release: root.add_location_field("Town")
+
+    
+            MDBoxLayout:
+                id: street_container
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+
+            MDRaisedButton:
+                text: "Add Street"
+                on_release: root.add_location_field("Street")
+
+            MDRaisedButton:
+                text: 'Create Vote'
+                on_release: root.create()
 

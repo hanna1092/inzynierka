@@ -8,6 +8,10 @@ from screens.create_vote_screen import CreateVoteScreen
 from database import init_db
 
 class App(MDApp):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.current_user = None 
+        
     def build(self):
         init_db()
         sm = ScreenManager()

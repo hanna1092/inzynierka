@@ -2,6 +2,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
+from kivy.app import App
 from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
@@ -14,8 +15,11 @@ class LoginScreen(MDScreen):
     def login(self):
         email = self.ids.email_input.text
         password = self.ids.password_input.text
-        if check_login(email, password):
+        user = check_login(email, password)
+        if user:
+            App.get_running_app().current_user = user
             self.manager.current = 'vote'
+            print(App.get_running_app().current_user)
         else:
             self.show_popup("Incorrect email or password!")
 
