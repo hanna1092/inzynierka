@@ -1,0 +1,16 @@
+<AdminScreen>:
+    name: 'admin'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDRaisedButton:
+            text: 'Create Vote'
+            on_release: root.create_vote()
+        
+        MDRaisedButton:
+            text: 'Show vote stats'
+            on_release: root.show_stats()
+
+        MDRaisedButton:
+            text: 'Back'
+            on_release: root.back()

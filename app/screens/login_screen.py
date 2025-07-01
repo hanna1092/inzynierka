@@ -12,13 +12,20 @@ from database import check_login
 Builder.load_file("kivy/login_screen.kv")
 
 class LoginScreen(MDScreen):
+    def on_pre_enter(self):
+        self.ids.email_input.text = ""
+        self.ids.password_input.text = ""
+        
     def login(self):
         email = self.ids.email_input.text
         password = self.ids.password_input.text
         user = check_login(email, password)
         if user:
             App.get_running_app().current_user = user
-            self.manager.current = 'vote'
+            if App.get_running_app().current_user.get('role') == 'user':
+                self.manager.current = 'user'
+            elif App.get_running_app().current_user.get('role') == 'admin':
+                self.manager.current = 'admin'
             print(App.get_running_app().current_user)
         else:
             self.show_popup("Incorrect email or password!")
@@ -31,3 +38,4 @@ class LoginScreen(MDScreen):
 
     def back(self):
         self.manager.current = 'start'
+

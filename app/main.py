@@ -5,6 +5,8 @@ from screens.vote_screen import VoteScreen
 from screens.start_screen import StartScreen
 from screens.register_screen import RegisterScreen
 from screens.create_vote_screen import CreateVoteScreen
+#from screens.user_screen import UserScreen
+from screens.admin_screen import AdminScreen
 from database import init_db
 
 class App(MDApp):
@@ -20,6 +22,8 @@ class App(MDApp):
         sm.add_widget(VoteScreen(name='vote'))
         sm.add_widget(RegisterScreen(name='register'))
         sm.add_widget(CreateVoteScreen(name='create'))
+        #sm.add_widget(UserScreen(name='user'))
+        sm.add_widget(AdminScreen(name='admin'))
         return sm
     
 if __name__ == '__main__':

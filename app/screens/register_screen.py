@@ -5,9 +5,19 @@ from kivy.uix.label import Label
 from database import save_user, check_email
 
 
+
 Builder.load_file("kivy/register_screen.kv")
 
 class RegisterScreen(MDScreen):
+
+    def on_pre_enter(self):
+        self.ids.name_input.text = ""
+        self.ids.last_name_input.text = ""
+        self.ids.email_input.text = ""
+        self.ids.street_input.text = ""
+        self.ids.town_input.text = ""
+        self.ids.password_input.text = ""
+
     def register(self):
         name = self.ids.name_input.text
         last_name = self.ids.last_name_input.text
