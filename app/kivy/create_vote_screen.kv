@@ -18,24 +18,13 @@
                 on_focus: if self.focus: root.show_date_picker()
 
             MDBoxLayout:
-                id: town_container
+                id: location_container
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
             MDRaisedButton:
                 text: "Add Town"
                 on_release: root.add_location_field("Town")
-
-    
-            MDBoxLayout:
-                id: street_container
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-
-            MDRaisedButton:
-                text: "Add Street"
-                on_release: root.add_location_field("Street")
 
             MDRaisedButton:
                 text: 'Create Vote'

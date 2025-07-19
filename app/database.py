@@ -33,8 +33,7 @@ def init_db():
                    topic TEXT,
                    start_date TEXT,
                    end_date TEXT,
-                   town TEXT,
-                   street TEXT,
+                   location TEXT,
                    admin_id INTEGER
                    )
                 """)
@@ -113,15 +112,14 @@ def check_email(email):
         return False
     return True
 
-def save_create_vote(topic, start_date, end_date, town, street, admin_id):
+def save_create_vote(topic, start_date, end_date, location, admin_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
-    town_json = json.dumps(town)
-    street_json = json.dumps(street)    
+    location_json = json.dumps(location)   
     cursor.execute("""
-            INSERT INTO votes (topic, start_date, end_date, town, street, admin_id)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (topic, str(start_date), str(end_date), town_json, street_json, admin_id))
+            INSERT INTO votes (topic, start_date, end_date, location, admin_id)
+            VALUES (?, ?, ?, ?, ?)
+        """, (topic, str(start_date), str(end_date), location_json, admin_id))
     conn.commit()
     conn.close()
 
