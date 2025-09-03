@@ -1,6 +1,8 @@
 import sqlite3
 import bcrypt
 import json
+import datetime
+from zoneinfo import ZoneInfo
 
 DB_NAME = "app_data.db"
 
@@ -85,7 +87,7 @@ def check_login(email, password):
                 'admin_id': result[4]
             }
 
-    cursor.execute("SELECT name, last_name, email, password, id FROM users WHERE email = ?", (email,))
+    cursor.execute("SELECT name, last_name, email, password, id, town, street FROM users WHERE email = ?", (email,))
     result = cursor.fetchone()
     conn.close()
 
@@ -97,7 +99,9 @@ def check_login(email, password):
                 'last_name': result[1],
                 'email': result[2],
                 'role': 'user',
-                'user_id': result[4]
+                'user_id': result[4],
+                'town' : result[5],
+                'street': result[6]
             }
 
     return None
@@ -123,3 +127,66 @@ def save_create_vote(topic, start_date, end_date, location, admin_id):
     conn.commit()
     conn.close()
 
+def find_votes(town, street):
+    today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+                   SELECT * FROM votes WHERE id NOT IN (SELECT vote_id FROM opinions) AND start_date <= ? AND end_date >= ?""", (today, today))
+    votes = cursor.fetchall()
+
+    matching_votes = []
+    for vote in votes:
+        id, topic, start_date, end_date, location, admin_id = vote
+        location_dict = json.loads(location)
+        
+        if town in location_dict:
+            allowed_streets = location_dict[town]
+            if allowed_streets is None or street in allowed_streets:
+                matching_votes.append({
+                    "id": id,
+                    "topic": topic,
+                    "start_date": start_date,
+                    "end_date": end_date,
+                    "location": location_dict,
+                    "admin_id": admin_id
+                })
+    conn.close()
+    return matching_votes
+
+def find_votes_cast(user_id):
+    today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+                   SELECT v.id, v.topic, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ?""", (user_id, today, today,))
+    votes = cursor.fetchall()
+    matching_votes = []
+    for vote in votes:
+       id, topic, start_date, end_date, admin_id, opinion = vote
+       matching_votes.append({
+                    "id": id,
+                    "topic": topic,
+                    "start_date": start_date,
+                    "end_date": end_date,
+                    "admin_id": admin_id,
+                    "opinion" : opinion
+                }) 
+    return matching_votes
+
+
+def save_opinion(user_id, vote_id, opinion):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT id FROM opinions WHERE user_id=? AND vote_id=?""", (user_id, vote_id))
+    opinion_id = cursor.fetchone()
+
+    if opinion_id is None:
+        cursor.execute("""INSERT INTO opinions (user_id, vote_id, opinion) VALUES (?, ?, ?)""",
+                   (user_id, vote_id, opinion))
+    else:
+        cursor.execute("""UPDATE opinions SET opinion=? WHERE id=?""",
+                   (opinion, opinion_id[0]))
+
+    conn.commit()
+    conn.close()

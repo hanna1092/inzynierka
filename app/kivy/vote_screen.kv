@@ -4,15 +4,16 @@
         orientation: 'vertical'
 
         MDLabel:
-            text: 'Co myślisz o...?'
+            text: root.current_vote['topic'] if 'topic' in root.current_vote else ''
 
         MDTextField:
             id: opinion_input
             hint_text: 'Twoja opinia'
+            text: root.current_vote['opinion'] if 'opinion' in root.current_vote else ''
             multiline: True
 
         MDRaisedButton:
-            text: 'Prześlij'
+            text: 'Vote'
             on_release: root.vote()
 
         MDRaisedButton:

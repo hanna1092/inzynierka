@@ -1,3 +1,32 @@
+<StreetField>:
+    hint_text: 'Street'
+    size_hint_y: None
+    height: "40dp"
+
+
+<TownBox>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+
+    town_field: town_field
+    street_container: street_container
+
+    MDTextField:
+        id: town_field
+        hint_text: 'Town'
+
+    BoxLayout:
+        id: street_container
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+
+    MDRaisedButton:
+        text: "Add Street"
+        on_release: app.root.get_screen('create').add_street_field(root)
+
+
 <CreateVoteScreen>:
     name: 'create'
     ScrollView:
@@ -22,6 +51,7 @@
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
+                
             MDRaisedButton:
                 text: "Add Town"
                 on_release: root.add_location_field("Town")
@@ -33,4 +63,3 @@
             MDRaisedButton:
                 text: 'Back'
                 on_release: root.back()
-

@@ -1,0 +1,36 @@
+<VoteCard>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: dp(150)
+    padding: dp(10)
+    radius: [12]
+
+    MDLabel:
+        text: root.vote_data['topic'] if 'topic' in root.vote_data else ''
+        theme_text_color: "Primary"
+
+    MDLabel:
+        text: "From: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  To: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
+        theme_text_color: "Secondary"
+        
+    MDRaisedButton:
+        text: "Vote"
+        pos_hint: {"center_x": 0.5}
+        on_release: app.root.get_screen('user').vote(root.vote_data['id'], root.vote_data['topic'], root.vote_data['opinion'] if 'opinion' in root.vote_data else '')
+
+<UserScreen>:
+    name: 'user'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: 'vertical'
+
+            MDBoxLayout:
+                id: votes_container
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+        
+            MDRaisedButton:
+                text: 'Back'
+                on_release: root.back()

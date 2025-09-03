@@ -10,25 +10,24 @@ from kivymd.uix.button import MDRaisedButton
 from database import save_create_vote
 import datetime
 from zoneinfo import ZoneInfo
+from kivy.properties import ObjectProperty
 
 Builder.load_file("kivy/create_vote_screen.kv")
 
 class CreateVoteScreen(Screen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.saved_locations = {}  # {town_field: (street_container, [street_fields])}
         self.start_date = ""
         self.end_date = ""
         self.topic = ""
 
     def on_pre_enter(self):
-        user = App.get_running_app().current_user
-        if not user or user.get('role') != 'admin':
+        self.current_user = App.get_running_app().current_user
+        if not self.current_user or self.current_user.get('role') != 'admin':
             self.manager.current = 'start'
 
         self.ids.topic.text = ""
         self.ids.field.text = ""
-        self.saved_locations = {}
         self.start_date = ""
         self.end_date = ""
 
@@ -36,37 +35,31 @@ class CreateVoteScreen(Screen):
         self.ids.location_container.height = 0
 
     def create(self):
-        user = App.get_running_app().current_user
-        admin_id = user['admin_id']
-        self.topic = self.ids.topic.text
+        admin_id = self.current_user['admin_id']
+        self.topic = self.ids.topic.text.strip()
 
         final_locations = {}
-
-        for town_field, (street_container, street_fields) in self.saved_locations.items():
-            town_name = town_field.text.strip()
+        for town_box in self.ids.location_container.children:
+            town_name = town_box.town_field.text.strip()
             if not town_name:
                 continue
 
-            street_names = []
-            for street_field in street_fields:
-                street_name = street_field.text.strip()
-                if street_name:
-                    street_names.append(street_name)
-
+            street_names = [
+                sf.text.strip() for sf in town_box.street_container.children if sf.text.strip()
+            ]
             final_locations[town_name] = street_names if street_names else None
 
         valid, message = self.check_fields(self.topic, self.start_date, self.end_date, final_locations)
         if not valid:
-            self.show_popup(message)
-            return
+            return self.show_popup(message)
+
         valid, message = self.check_start_date(self.start_date)
         if not valid:
-            self.show_popup(message)
-            return
+            return self.show_popup(message)
+
         valid, message = self.check_end_date(self.start_date, self.end_date)
         if not valid:
-            self.show_popup(message)
-            return
+            return self.show_popup(message)
 
         save_create_vote(self.topic, self.start_date, self.end_date, final_locations, admin_id)
 
@@ -83,29 +76,12 @@ class CreateVoteScreen(Screen):
 
     def add_location_field(self, type):
         if type == "Town":
-            town_box = BoxLayout(orientation='vertical', size_hint_y=None)
-            town_box.bind(minimum_height=town_box.setter('height'))
-
-            town_field = MDTextField(hint_text="Town")
-            town_box.add_widget(town_field)
-
-            street_container = BoxLayout(orientation='vertical', size_hint_y=None)
-            street_container.bind(minimum_height=street_container.setter('height'))
-            town_box.add_widget(street_container)
-
-            add_street_btn = MDRaisedButton(text="Add Street")
-            add_street_btn.bind(on_release=lambda x: self.add_street_field(town_field))
-            town_box.add_widget(add_street_btn)
-
+            town_box = TownBox()
             self.ids.location_container.add_widget(town_box)
-            self.saved_locations[town_field] = (street_container, [])
 
-    def add_street_field(self, town_field):
-        if town_field in self.saved_locations:
-            street_container, street_fields = self.saved_locations[town_field]
-            street_field = MDTextField(hint_text="Street", height="40dp")
-            street_container.add_widget(street_field)
-            street_fields.append(street_field)
+    def add_street_field(self, town_box):
+        street_field = StreetField()
+        town_box.street_container.add_widget(street_field)
 
     def check_fields(self, topic, start_date, end_date, final_locations):
         if not (topic and start_date and end_date):
@@ -133,3 +109,12 @@ class CreateVoteScreen(Screen):
 
     def back(self):
         self.manager.current = 'admin'
+
+
+class TownBox(BoxLayout):
+    town_field = ObjectProperty(None)
+    street_container = ObjectProperty(None)
+
+
+class StreetField(MDTextField):
+    pass

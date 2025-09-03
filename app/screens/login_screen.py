@@ -26,7 +26,7 @@ class LoginScreen(MDScreen):
                 self.manager.current = 'user'
             elif App.get_running_app().current_user.get('role') == 'admin':
                 self.manager.current = 'admin'
-            print(App.get_running_app().current_user)
+            #print(App.get_running_app().current_user)
         else:
             self.show_popup("Incorrect email or password!")
 
