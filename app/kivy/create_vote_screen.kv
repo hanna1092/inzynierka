@@ -10,11 +10,17 @@
     height: self.minimum_height
 
     town_field: town_field
+    postal_code_field: postal_code_field
     street_container: street_container
 
     MDTextField:
         id: town_field
         hint_text: 'Town'
+
+    MDTextField:
+        id: postal_code_field
+        hint_text: 'Postal Code (XX-XXX)'
+        on_text: root.check_postal_code()
 
     BoxLayout:
         id: street_container
@@ -57,6 +63,7 @@
                 on_release: root.add_location_field("Town")
 
             MDRaisedButton:
+                id: create_vote
                 text: 'Create Vote'
                 on_release: root.create()
 

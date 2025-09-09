@@ -8,6 +8,7 @@ from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from database import check_login
+from functions import show_popup
 
 Builder.load_file("kivy/login_screen.kv")
 
@@ -20,6 +21,7 @@ class LoginScreen(MDScreen):
         email = self.ids.email_input.text
         password = self.ids.password_input.text
         user = check_login(email, password)
+        title = "Login Screen"
         if user:
             App.get_running_app().current_user = user
             if App.get_running_app().current_user.get('role') == 'user':
@@ -28,13 +30,8 @@ class LoginScreen(MDScreen):
                 self.manager.current = 'admin'
             #print(App.get_running_app().current_user)
         else:
-            self.show_popup("Incorrect email or password!")
+            show_popup(title, "Incorrect email or password!")
 
-    def show_popup(self, message):
-         popup = Popup(title = "Login",
-                      content = Label(text=message),
-                      size_hint=(0.8, 0.3))
-         popup.open()
 
     def back(self):
         self.manager.current = 'start'

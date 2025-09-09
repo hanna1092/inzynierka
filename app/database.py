@@ -17,6 +17,7 @@ def init_db():
                    password TEXT,
                    street TEXT,
                    town TEXT,
+                   postal_code TEXT,
                    role TEXT
                    )
                 """)
@@ -57,15 +58,15 @@ def init_db():
     conn.commit()
     conn.close()
 
-def save_user(name, last_name, email, password, street, town, role = 'user'):
+def save_user(name, last_name, email, password, street, town, postal_code, role = 'user'):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
 
     cursor.execute("""
-            INSERT INTO users (name, last_name, email, password, street, town, role)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (name, last_name, email, hashed_password.decode('utf-8'), street, town, role))
+            INSERT INTO users (name, last_name, email, password, street, town, postal_code, role)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (name, last_name, email, hashed_password.decode('utf-8'), street, town, postal_code, role))
     conn.commit()
     conn.close()
 
@@ -87,7 +88,7 @@ def check_login(email, password):
                 'admin_id': result[4]
             }
 
-    cursor.execute("SELECT name, last_name, email, password, id, town, street FROM users WHERE email = ?", (email,))
+    cursor.execute("SELECT name, last_name, email, password, id, town, street, postal_code FROM users WHERE email = ?", (email,))
     result = cursor.fetchone()
     conn.close()
 
@@ -101,7 +102,8 @@ def check_login(email, password):
                 'role': 'user',
                 'user_id': result[4],
                 'town' : result[5],
-                'street': result[6]
+                'street': result[6],
+                'postal_code': result[7]
             }
 
     return None
@@ -127,30 +129,30 @@ def save_create_vote(topic, start_date, end_date, location, admin_id):
     conn.commit()
     conn.close()
 
-def find_votes(town, street):
+def find_votes(town, street, postal_code):
     today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
-                   SELECT * FROM votes WHERE id NOT IN (SELECT vote_id FROM opinions) AND start_date <= ? AND end_date >= ?""", (today, today))
+                   SELECT * FROM votes WHERE id NOT IN (SELECT vote_id FROM opinions) AND start_date <= ? AND end_date >= ? ORDER BY end_date ASC""", (today, today))
     votes = cursor.fetchall()
 
     matching_votes = []
     for vote in votes:
         id, topic, start_date, end_date, location, admin_id = vote
-        location_dict = json.loads(location)
-        
-        if town in location_dict:
-            allowed_streets = location_dict[town]
-            if allowed_streets is None or street in allowed_streets:
-                matching_votes.append({
-                    "id": id,
-                    "topic": topic,
-                    "start_date": start_date,
-                    "end_date": end_date,
-                    "location": location_dict,
-                    "admin_id": admin_id
-                })
+        location_list = json.loads(location)
+        for loc in location_list:
+            if loc["town"] == town and postal_code == loc["postal_code"]:
+                allowed_streets = loc["streets"]
+                if allowed_streets is None or street in allowed_streets:
+                    matching_votes.append({
+                        "id": id,
+                        "topic": topic,
+                        "start_date": start_date,
+                        "end_date": end_date,
+                        "location": location_list,
+                        "admin_id": admin_id
+                    })
     conn.close()
     return matching_votes
 
@@ -159,7 +161,7 @@ def find_votes_cast(user_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
-                   SELECT v.id, v.topic, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ?""", (user_id, today, today,))
+                   SELECT v.id, v.topic, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ? ORDER BY v.end_date ASC""", (user_id, today, today,))
     votes = cursor.fetchall()
     matching_votes = []
     for vote in votes:

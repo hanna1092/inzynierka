@@ -1,18 +1,18 @@
 from kivy.app import App
 from kivy.uix.screenmanager import Screen
 from kivy.lang import Builder
-from kivy.uix.popup import Popup
-from kivy.uix.label import Label
 from kivymd.uix.pickers import MDDatePicker
 from kivymd.uix.textfield import MDTextField
 from kivy.uix.boxlayout import BoxLayout
-from kivymd.uix.button import MDRaisedButton
 from database import save_create_vote
+from functions import show_popup, verify_location
 import datetime
 from zoneinfo import ZoneInfo
 from kivy.properties import ObjectProperty
+import re
 
 Builder.load_file("kivy/create_vote_screen.kv")
+
 
 class CreateVoteScreen(Screen):
     def __init__(self, **kwargs):
@@ -34,34 +34,58 @@ class CreateVoteScreen(Screen):
         self.ids.location_container.clear_widgets()
         self.ids.location_container.height = 0
 
+        self.ids.create_vote.disabled = True
+
     def create(self):
         admin_id = self.current_user['admin_id']
         self.topic = self.ids.topic.text.strip()
+        title = 'Create Vote'
 
-        final_locations = {}
+        final_locations = []
         for town_box in self.ids.location_container.children:
             town_name = town_box.town_field.text.strip()
+            postal_code = town_box.postal_code_field.text.strip()
             if not town_name:
                 continue
 
-            street_names = [
+            streets = [
                 sf.text.strip() for sf in town_box.street_container.children if sf.text.strip()
             ]
-            final_locations[town_name] = street_names if street_names else None
+
+            final_locations.append({
+                "town": town_name,
+                "postal_code": postal_code,
+                "streets": streets if streets else None
+            })
 
         valid, message = self.check_fields(self.topic, self.start_date, self.end_date, final_locations)
         if not valid:
-            return self.show_popup(message)
+            return show_popup(title, message)
 
         valid, message = self.check_start_date(self.start_date)
         if not valid:
-            return self.show_popup(message)
+            return show_popup(title, message)
 
         valid, message = self.check_end_date(self.start_date, self.end_date)
         if not valid:
-            return self.show_popup(message)
+            return show_popup(title, message)
+
+        for loc in final_locations:
+            town = loc["town"]
+            postal = loc["postal_code"]
+            streets = loc["streets"] or []
+
+            valid, message = verify_location(town, postal)
+            if not valid:
+                return show_popup(title, message)
+
+            for street in streets:
+                valid, message = verify_location(town, postal, street)
+                if not valid:
+                    return show_popup(title, message)
 
         save_create_vote(self.topic, self.start_date, self.end_date, final_locations, admin_id)
+        show_popup("Create Vote", "Vote created successfully!")
 
     def show_date_picker(self):
         date_picker = MDDatePicker(mode="range")
@@ -76,7 +100,7 @@ class CreateVoteScreen(Screen):
 
     def add_location_field(self, type):
         if type == "Town":
-            town_box = TownBox()
+            town_box = TownBox(parent_screen=self)
             self.ids.location_container.add_widget(town_box)
 
     def add_street_field(self, town_box):
@@ -101,19 +125,28 @@ class CreateVoteScreen(Screen):
             return False, "End date cannot be earlier than start date!"
         return True, ""
 
-    def show_popup(self, message):
-        popup = Popup(title="CreateVote",
-                      content=Label(text=message),
-                      size_hint=(0.8, 0.3))
-        popup.open()
-
     def back(self):
         self.manager.current = 'admin'
 
 
 class TownBox(BoxLayout):
     town_field = ObjectProperty(None)
+    postal_code_field = ObjectProperty(None)
     street_container = ObjectProperty(None)
+    parent_screen = ObjectProperty(None)
+
+    def check_postal_code(self):
+        postal_code = self.postal_code_field.text
+        pattern = r"^\d{2}-\d{3}$"
+
+        create_vote_btn = self.parent_screen.ids.create_vote
+
+        if re.match(pattern, postal_code):
+            self.postal_code_field.error = False
+            create_vote_btn.disabled = False
+        else:
+            self.postal_code_field.error = True
+            create_vote_btn.disabled = True
 
 
 class StreetField(MDTextField):

@@ -9,6 +9,8 @@ from screens.user_screen import UserScreen
 from screens.admin_screen import AdminScreen
 from database import init_db
 
+
+
 class App(MDApp):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -26,6 +28,7 @@ class App(MDApp):
         sm.add_widget(UserScreen(name='user'))
         sm.add_widget(AdminScreen(name='admin'))
         return sm
+    
     
 if __name__ == '__main__':
     App().run()

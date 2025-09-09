@@ -23,11 +23,6 @@ class AdminScreen(MDScreen):
     def show_stats(self):
         pass
     
-    #def show_popup(self, message):
-    #     popup = Popup(title = "Login",
-    #                  content = Label(text=message),
-    #                  size_hint=(0.8, 0.3))
-    #     popup.open()
 
     def back(self):
         self.manager.current = 'start'

@@ -23,6 +23,11 @@
             hint_text: 'Town'
 
         MDTextField:
+            id: postal_code_input
+            hint_text: 'Postal Code (XX-XXX)'
+            on_text: root.check_postal_code()
+
+        MDTextField:
             id: street_input
             hint_text: 'Street'
 

@@ -4,7 +4,8 @@ from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from database import find_votes, find_votes_cast
 from kivymd.uix.card import MDCard
-from kivy.properties import ObjectProperty
+from kivymd.uix.label import MDLabel
+from kivy.properties import ObjectProperty, StringProperty
 
 
 Builder.load_file("kivy/user_screen.kv")
@@ -21,19 +22,27 @@ class UserScreen(MDScreen):
     def show_votes(self):
         town = self.current_user['town']
         street = self.current_user['street']
+        postal_code = self.current_user['postal_code']
         id = self.current_user['user_id']
 
-        votes = find_votes(town, street)
+        votes = find_votes(town, street, postal_code)
         casted_votes = find_votes_cast(id)
-        #print(find_votes_cast(id))
 
         votes_container = self.ids.votes_container
         votes_container.clear_widgets()
+
+        label = TitleLabel()
+        label.text = "Avaliable Votes"
+        votes_container.add_widget(label)
         
         for vote in votes:
             card = VoteCard()
             card.vote_data = vote
             votes_container.add_widget(card)
+
+        label2 = TitleLabel()
+        label2.text = "Change Votes"
+        votes_container.add_widget(label2)
 
         for casted_vote in casted_votes:
             card = VoteCard()
@@ -50,4 +59,7 @@ class UserScreen(MDScreen):
 
 class VoteCard(MDCard):
     vote_data = ObjectProperty({})
+
+class TitleLabel(MDLabel):
+    text = StringProperty()
 

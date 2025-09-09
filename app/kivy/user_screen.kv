@@ -1,9 +1,7 @@
 <VoteCard>:
     orientation: "vertical"
     size_hint_y: None
-    height: dp(150)
-    padding: dp(10)
-    radius: [12]
+    height: "100dp"
 
     MDLabel:
         text: root.vote_data['topic'] if 'topic' in root.vote_data else ''
@@ -18,12 +16,21 @@
         pos_hint: {"center_x": 0.5}
         on_release: app.root.get_screen('user').vote(root.vote_data['id'], root.vote_data['topic'], root.vote_data['opinion'] if 'opinion' in root.vote_data else '')
 
+<TitleLabel>
+    orientation: "vertical"
+    size_hint_y: None
+    height: "40dp"
+    MDLabel: 
+        text: root.text
+
 <UserScreen>:
     name: 'user'
     ScrollView:
         do_scroll_x: False
         MDBoxLayout:
             orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
 
             MDBoxLayout:
                 id: votes_container

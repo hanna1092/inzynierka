@@ -3,7 +3,8 @@ from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from database import save_user, check_email
-
+from functions import show_popup, verify_location
+import re
 
 
 Builder.load_file("kivy/register_screen.kv")
@@ -16,6 +17,7 @@ class RegisterScreen(MDScreen):
         self.ids.email_input.text = ""
         self.ids.street_input.text = ""
         self.ids.town_input.text = ""
+        self.ids.postal_code_input.text = ""
         self.ids.password_input.text = ""
 
     def register(self):
@@ -25,21 +27,27 @@ class RegisterScreen(MDScreen):
         street = self.ids.street_input.text
         town = self.ids.town_input.text
         password = self.ids.password_input.text
+        postal_code = self.ids.postal_code_input.text
+        title = "Register"
         
-        valid, message = self.check_fields(name, last_name, email, password, street, town)
+        valid, message = self.check_fields(name, last_name, email, password, street, town, postal_code)
         if not valid:
-            self.show_popup(message)
+            show_popup(title, message)
             return 
         valid, message = self.check_password(password)
         if not valid:
-            self.show_popup(message)
+            show_popup(title, message)
             return
-        valid, message = self.check_email(password)
+        valid, message = self.check_email(email)
         if not valid:
-            self.show_popup(message)
+            show_popup(title, message)
             return
-        save_user(name, last_name, email, password, street, town)
-        self.show_popup("Registered successfully!")
+        valid, message = verify_location(town, postal_code, street)
+        if not valid:
+            show_popup(title, message)
+            return
+        save_user(name, last_name, email, password, street, town, postal_code)
+        show_popup(title, "Registered successfully!")
         self.manager.current = 'start'
 
     
@@ -48,8 +56,8 @@ class RegisterScreen(MDScreen):
             return False, 'Password must be at least 14 characters long!'
         return True, ""
     
-    def check_fields(self, name, last_name, email, street, town, password):
-        if not (name and last_name and email and street and town and password):
+    def check_fields(self, name, last_name, email, street, town, password, postal_code):
+        if not (name and last_name and email and street and town and password and postal_code):
             return False, "All fields are required!"
         return True, ""
         
@@ -61,16 +69,22 @@ class RegisterScreen(MDScreen):
     def check_email_validity(self):
         email_field = self.ids.email_input
         register_btn = self.ids.register_button
-        if not email_field.error:
+        if not email_field.error and not self.ids.postal_code_input.error:
             register_btn.disabled = False
         else:
             register_btn.disabled = True
     
-    def show_popup(self, message):
-        popup = Popup(title = "Register",
-                      content = Label(text=message),
-                      size_hint=(0.8, 0.3))
-        popup.open()
+    def check_postal_code(self):
+        postal_code = self.ids.postal_code_input.text
+        register_btn = self.ids.register_button
+        pattern = r"^\d{2}-\d{3}$"   
+        if re.match(pattern, postal_code):
+            self.ids.postal_code_input.error = False
+            if not self.ids.email_input.error:
+                register_btn.disabled = False
+        else:
+            self.ids.postal_code_input.error = True
+            register_btn.disabled = True
 
     def back(self):
         self.manager.current = 'start'
