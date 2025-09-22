@@ -1,55 +1,119 @@
-<StreetField>:
-    hint_text: 'Street'
+<StreetRow>:
+    orientation: "horizontal"
     size_hint_y: None
-    height: "40dp"
+    height: dp(48)
+
+    street_field: street_field
+
+    MDTextField:
+        id: street_field
+        size_hint_y: None
+        height: dp(48)
+        hint_text: "Street"
+        mode: "rectangle"
+        icon_right: "road-variant"
+
+    MDIconButton:
+        icon: "trash-can"
+        theme_icon_color: "Custom"
+        icon_color: app.color
+        size_hint_y: None
+        height: dp(48)
+        on_release: app.root.get_screen("create").remove_street(root)
 
 
 <TownBox>:
     orientation: 'vertical'
     size_hint_y: None
     height: self.minimum_height
+    spacing: dp(10)
 
     town_field: town_field
     postal_code_field: postal_code_field
     street_container: street_container
+    parent_screen: None
 
-    MDTextField:
-        id: town_field
-        hint_text: 'Town'
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(48)
+        spacing: dp(10)
+
+        MDTextField:
+            id: town_field
+            size_hint_y: None
+            height: dp(48)
+            hint_text: 'Town'
+            mode: "rectangle"
+            icon_right: "city"
+
+        MDIconButton:
+            icon: "trash-can"
+            theme_icon_color: "Custom"
+            icon_color: app.color
+            size_hint_y: None
+            height: dp(48)
+            on_release: root.parent_screen.remove_town(root)
 
     MDTextField:
         id: postal_code_field
+        size_hint_y: None
+        height: dp(48)
         hint_text: 'Postal Code (XX-XXX)'
         on_text: root.check_postal_code()
+        mode: "rectangle"
+        icon_right: "map-marker"
+
 
     BoxLayout:
         id: street_container
         orientation: 'vertical'
         size_hint_y: None
         height: self.minimum_height
+        spacing: dp(10)
 
-    MDRaisedButton:
+    MDRectangleFlatIconButton:
+        icon: "plus"
         text: "Add Street"
-        on_release: app.root.get_screen('create').add_street_field(root)
+        theme_text_color: "Custom"
+        text_color: app.color
+        icon_color: app.color
+        md_bg_color: app.background_color
+        size_hint_y: None
+        size_hint_x: 1
+        height: dp(48)
+        on_release: root.parent_screen.add_street_field(root)
 
 
 <CreateVoteScreen>:
     name: 'create'
     ScrollView:
+        id: main_scroll
         do_scroll_x: False
+
         MDBoxLayout:
-            orientation: 'vertical'
+            id: scroller_box
+            orientation: "vertical"
+            padding: dp(24)
+            spacing: dp(10)
             size_hint_y: None
             height: self.minimum_height
 
             MDTextField:
                 id: topic
+                size_hint_y: None
+                height: dp(100)
                 multiline: True
                 hint_text: 'Topic'
-        
+                icon_right: "comment"
+                mode: "rectangle"
+
             MDTextField:
                 id: field
+                size_hint_y: None
+                height: dp(48)
                 hint_text: "Choose start and end date"
+                icon_right: "calendar"
+                mode: "rectangle"
                 on_focus: if self.focus: root.show_date_picker()
 
             MDBoxLayout:
@@ -57,16 +121,29 @@
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
-                
-            MDRaisedButton:
+                spacing: dp(10)
+
+            MDRectangleFlatIconButton:
+                icon: "plus"
                 text: "Add Town"
+                theme_text_color: "Custom"
+                text_color: app.color
+                icon_color: app.color
+                md_bg_color: app.background_color
+                size_hint_y: None
+                size_hint_x: 1
+                height: dp(48)
                 on_release: root.add_location_field("Town")
 
             MDRaisedButton:
                 id: create_vote
                 text: 'Create Vote'
+                size_hint_y: None
+                height: dp(48)
                 on_release: root.create()
 
             MDRaisedButton:
                 text: 'Back'
+                size_hint_y: None
+                height: dp(48)
                 on_release: root.back()

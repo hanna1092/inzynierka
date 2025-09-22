@@ -36,6 +36,9 @@ class CreateVoteScreen(Screen):
 
         self.ids.create_vote.disabled = True
 
+    def on_enter(self, *args):
+        self.ids.main_scroll.scroll_y = 1
+
     def create(self):
         admin_id = self.current_user['admin_id']
         self.topic = self.ids.topic.text.strip()
@@ -79,10 +82,9 @@ class CreateVoteScreen(Screen):
             if not valid:
                 return show_popup(title, message)
 
-            for street in streets:
-                valid, message = verify_location(town, postal, street)
-                if not valid:
-                    return show_popup(title, message)
+            valid, message = verify_location(town, postal, streets)
+            if not valid:
+                return show_popup(title, message)
 
         save_create_vote(self.topic, self.start_date, self.end_date, final_locations, admin_id)
         show_popup("Create Vote", "Vote created successfully!")
@@ -104,8 +106,8 @@ class CreateVoteScreen(Screen):
             self.ids.location_container.add_widget(town_box)
 
     def add_street_field(self, town_box):
-        street_field = StreetField()
-        town_box.street_container.add_widget(street_field)
+        street_row = StreetRow()
+        town_box.street_container.add_widget(street_row)
 
     def check_fields(self, topic, start_date, end_date, final_locations):
         if not (topic and start_date and end_date):
@@ -124,6 +126,13 @@ class CreateVoteScreen(Screen):
         if end_date < start_date:
             return False, "End date cannot be earlier than start date!"
         return True, ""
+    
+    def remove_town(self, town_box):
+        self.ids.location_container.remove_widget(town_box)
+
+    def remove_street(self, street_row):
+        parent = street_row.parent
+        parent.remove_widget(street_row)
 
     def back(self):
         self.manager.current = 'admin'
@@ -149,5 +158,5 @@ class TownBox(BoxLayout):
             create_vote_btn.disabled = True
 
 
-class StreetField(MDTextField):
+class StreetRow(BoxLayout):
     pass

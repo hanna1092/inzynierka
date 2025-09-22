@@ -7,6 +7,7 @@ from screens.register_screen import RegisterScreen
 from screens.create_vote_screen import CreateVoteScreen
 from screens.user_screen import UserScreen
 from screens.admin_screen import AdminScreen
+from screens.votes_stats_screen import VoteStatsScreen
 from database import init_db
 
 
@@ -16,17 +17,25 @@ class App(MDApp):
         super().__init__(**kwargs)
         self.current_user = None 
         self.current_vote = None
+        self.current_vote_stats = None
+
+        self.theme_cls.theme_style = "Light" 
+        self.theme_cls.primary_palette = "Purple"
+        self.theme_cls.accent_palette = "Amber"
+        self.color = "#800080"
+        self.background_color ="#F1D9F1"
         
     def build(self):
         init_db()
         sm = ScreenManager()
-        sm.add_widget(StartScreen(name='start'))
+        #sm.add_widget(StartScreen(name='start'))
         sm.add_widget(LoginScreen(name='login'))
         sm.add_widget(VoteScreen(name='vote'))
         sm.add_widget(RegisterScreen(name='register'))
         sm.add_widget(CreateVoteScreen(name='create'))
         sm.add_widget(UserScreen(name='user'))
         sm.add_widget(AdminScreen(name='admin'))
+        sm.add_widget(VoteStatsScreen(name="stats"))
         return sm
     
     

@@ -42,7 +42,7 @@ class RegisterScreen(MDScreen):
         if not valid:
             show_popup(title, message)
             return
-        valid, message = verify_location(town, postal_code, street)
+        valid, message = verify_location(town, postal_code, [street])
         if not valid:
             show_popup(title, message)
             return
@@ -87,4 +87,4 @@ class RegisterScreen(MDScreen):
             register_btn.disabled = True
 
     def back(self):
-        self.manager.current = 'start'
+        self.manager.current = 'login'

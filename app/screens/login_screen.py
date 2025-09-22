@@ -32,6 +32,9 @@ class LoginScreen(MDScreen):
         else:
             show_popup(title, "Incorrect email or password!")
 
+    def register(self):
+        self.manager.current = 'register'
+
 
     def back(self):
         self.manager.current = 'start'

@@ -1,16 +1,73 @@
+<VoteStatsCard>:
+    orientation: "vertical"
+    size_hint_y: None
+    adaptive_height: True
+    line_width: "1dp"
+    line_color: app.color
+    padding: [0, 0, 0, "3dp"]
+    spacing: "3dp"
+    radius: [0,0,0,0]
+
+    MDLabel:
+        text: root.vote_data['topic'] if 'topic' in root.vote_data else ''
+        theme_text_color: "Custom"
+        text_color:"white"
+        md_bg_color: app.color
+        font_size: "16sp"
+        size_hint_y: None
+        adaptive_height: True
+        text_size: self.width, None 
+        halign: "center"
+
+    MDLabel:
+        text: "From: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  To: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
+        theme_text_color: "Secondary"
+        size_hint_y: None
+        adaptive_height: True
+        text_size: self.width, None
+        halign: "center"
+           
+
+    MDCard:
+        size_hint_y: None
+        size_hint_x: 0.5
+        height: dp(30) 
+        pos_hint: {"center_x": 0.5}
+        MDRectangleFlatIconButton:
+            icon: "plus"
+            text: "See More"
+            theme_text_color: "Custom"
+            text_color: app.color
+            icon_color: app.color
+            md_bg_color: app.background_color
+            size_hint: 1, 1
+            on_release: app.root.get_screen('admin').show_stats(root.vote_data['id'])
+
+
 <AdminScreen>:
     name: 'admin'
-    MDBoxLayout:
-        orientation: 'vertical'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height   
+            pos_hint: {"top": 1}
 
-        MDRaisedButton:
-            text: 'Create Vote'
-            on_release: root.create_vote()
+
+            MDGridLayout:
+                id: votes_container
+                cols: 1
+                adaptive_height: True
+                spacing: "20dp"
+
+            MDRaisedButton:
+                text: 'Create Vote'
+                on_release: root.create_vote()
+                size_hint_x: 1
         
-        MDRaisedButton:
-            text: 'Show vote stats'
-            on_release: root.show_stats()
-
-        MDRaisedButton:
-            text: 'Back'
-            on_release: root.back()
+            MDRaisedButton:
+                text: 'Back'
+                on_release: root.back()

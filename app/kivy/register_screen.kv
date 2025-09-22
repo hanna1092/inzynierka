@@ -1,47 +1,94 @@
 <RegisterScreen>:
     name: 'register'
-    MDBoxLayout:
-        orientation: 'vertical'
 
-        MDTextField:
-            id: name_input
-            hint_text: 'Name'
+    ScrollView:
+        do_scroll_x: False
 
-        MDTextField:
-            id: last_name_input
-            hint_text: 'Last Name'
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height   
+            pos_hint: {"top": 1}
 
-        MDTextField:
-            id: email_input
-            hint_text: 'E-mail'
-            validator: "email"
-            on_text:
-                root.check_email_validity()
+            MDLabel:
+                text: "Register"
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
 
-        MDTextField:
-            id: town_input
-            hint_text: 'Town'
+            MDTextField:
+                id: name_input
+                hint_text: "First Name"
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "account"
 
-        MDTextField:
-            id: postal_code_input
-            hint_text: 'Postal Code (XX-XXX)'
-            on_text: root.check_postal_code()
+            MDTextField:
+                id: last_name_input
+                hint_text: "Last Name"
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "account"
 
-        MDTextField:
-            id: street_input
-            hint_text: 'Street'
+            MDTextField:
+                id: email_input
+                hint_text: "E-mail"
+                validator: "email"
+                on_text: root.check_email_validity()
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "email"
 
-        MDTextField:
-            id: password_input
-            hint_text: 'Password'
-            password: True
+            MDTextField:
+                id: town_input
+                hint_text: "Town"
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "city"
 
-        MDRaisedButton:
-            id: register_button
-            text: 'Register'
-            on_release: root.register()
-            disabled: True  
+            MDTextField:
+                id: postal_code_input
+                hint_text: "Postal Code (XX-XXX)"
+                on_text: root.check_postal_code()
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "map-marker"
 
-        MDRaisedButton:
-            text: 'Back'
-            on_release: root.back()
+            MDTextField:
+                id: street_input
+                hint_text: "Street"
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "road-variant"
+
+            MDTextField:
+                id: password_input
+                hint_text: "Password"
+                password: True
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+                mode: "rectangle"
+                icon_right: "lock"
+
+            MDRaisedButton:
+                id: register_button
+                text: "Register"
+                on_release: root.register()
+                disabled: True
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
+
+            MDRaisedButton:
+                id: register_button
+                text: "Back"
+                on_release: root.back()
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}

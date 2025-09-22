@@ -25,7 +25,7 @@ class UserScreen(MDScreen):
         postal_code = self.current_user['postal_code']
         id = self.current_user['user_id']
 
-        votes = find_votes(town, street, postal_code)
+        votes = find_votes(town, street, postal_code, id)
         casted_votes = find_votes_cast(id)
 
         votes_container = self.ids.votes_container
@@ -55,7 +55,7 @@ class UserScreen(MDScreen):
 
 
     def back(self):
-        self.manager.current = 'start'
+        self.manager.current = 'login'
 
 class VoteCard(MDCard):
     vote_data = ObjectProperty({})

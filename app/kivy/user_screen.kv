@@ -1,7 +1,10 @@
-<VoteCard>:
+<VoteCard>
     orientation: "vertical"
     size_hint_y: None
     height: "100dp"
+    style: "outlined"
+    
+                 
 
     MDLabel:
         text: root.vote_data['topic'] if 'topic' in root.vote_data else ''
@@ -23,7 +26,7 @@
     MDLabel: 
         text: root.text
 
-<UserScreen>:
+<UserScreen>
     name: 'user'
     ScrollView:
         do_scroll_x: False

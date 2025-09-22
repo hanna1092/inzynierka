@@ -1,24 +1,50 @@
 <LoginScreen>:
     name: 'login'
-    MDBoxLayout:
-        orientation: 'vertical'
 
-        MDTextField:
-            id: email_input
-            hint_text: 'E-mail'
-            icon_right: "email"
-            validator: "email"
+    ScrollView: 
+        do_scroll_x: False
 
-        MDTextField:
-            id: password_input
-            hint_text: 'Password'
-            password: True
-            icon_right: "lock"
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height
+            
+            MDLabel:
+                text: "Welcome"
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
 
-        MDRaisedButton:
-            text: 'Login'
-            on_release: root.login()
+            MDTextField:
+                id: email_input
+                hint_text: 'E-mail'
+                mode: "rectangle"
+                icon_right: "email"
+                validator: "email"
+                size_hint_x: 1
 
-        MDRaisedButton:
-            text: 'Back'
-            on_release: root.back()
+            MDTextField:
+                id: password_input
+                hint_text: 'Password'
+                mode: "rectangle"
+                password: True
+                icon_right: "lock"
+                size_hint_x: 1
+
+            MDRaisedButton:
+                text: 'Login'
+                on_release: root.login()
+                size_hint_x: 1
+
+            MDTextButton:
+                text: "Don't have an account?"
+                on_release: root.register()
+                theme_text_color: "Custom"
+                text_color: "blue"
+                underline: True
+
+
+            
+
