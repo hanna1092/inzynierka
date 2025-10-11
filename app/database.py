@@ -34,6 +34,7 @@ def init_db():
     cursor.execute("""CREATE TABLE if not exists votes(
                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                    topic TEXT,
+                   description TEXT,
                    start_date TEXT,
                    end_date TEXT,
                    location TEXT,
@@ -59,7 +60,7 @@ def init_db():
     #cursor.execute("""
     #        INSERT INTO admins (name, last_name, email, password, role)
     #        VALUES (?, ?, ?, ?, ?)
-    #    """, ("admin", "admin", "admin@admin.com", hashed_password.decode('utf-8'), "admin"))
+    #    """, ("admin", "admin", "admin2@admin.com", hashed_password.decode('utf-8'), "admin"))
     
     conn.commit()
     conn.close()
@@ -127,14 +128,14 @@ def check_email(email):
         return False
     return True
 
-def save_create_vote(topic, start_date, end_date, location, admin_id):
+def save_create_vote(topic, description, start_date, end_date, location, admin_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
 
     cursor.execute("""
-            INSERT INTO votes (topic, start_date, end_date, location, admin_id)
-            VALUES (?, ?, ?, ?, ?)
-        """, (topic, str(start_date), str(end_date), None, admin_id))
+            INSERT INTO votes (topic, description, start_date, end_date, location, admin_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (topic, description, str(start_date), str(end_date), None, admin_id))
     
     vote_id = cursor.lastrowid
     for loc in location:
@@ -161,7 +162,7 @@ def find_votes(town, street, postal_code, user_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT v.id, v.topic, v.start_date, v.end_date, v.admin_id
+        SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id
         FROM votes v
         WHERE v.start_date <= ? AND v.end_date >= ? AND NOT EXISTS (
               SELECT 1 FROM opinions o
@@ -172,7 +173,7 @@ def find_votes(town, street, postal_code, user_id):
     votes = cursor.fetchall()
 
     matching_votes = []
-    for vote_id, topic, start_date, end_date, admin_id in votes:
+    for vote_id, topic, description, start_date, end_date, admin_id in votes:
         cursor.execute("""
             SELECT 1 FROM locations
             WHERE vote_id = ?
@@ -185,6 +186,7 @@ def find_votes(town, street, postal_code, user_id):
             matching_votes.append({
                 "id": vote_id,
                 "topic": topic,
+                "description": description,
                 "start_date": start_date,
                 "end_date": end_date,
                 "admin_id": admin_id
@@ -198,14 +200,15 @@ def find_votes_cast(user_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
-                   SELECT v.id, v.topic, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ? ORDER BY v.end_date ASC""", (user_id, today, today,))
+                   SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ? ORDER BY v.end_date ASC""", (user_id, today, today,))
     votes = cursor.fetchall()
     matching_votes = []
     for vote in votes:
-       id, topic, start_date, end_date, admin_id, opinion = vote
+       id, topic, description, start_date, end_date, admin_id, opinion = vote
        matching_votes.append({
                     "id": id,
                     "topic": topic,
+                    "description": description,
                     "start_date": start_date,
                     "end_date": end_date,
                     "admin_id": admin_id,
@@ -238,10 +241,11 @@ def find_admins_votes(admin_id):
 
     matching_votes = []
     for vote in votes:
-        id, topic, start_date, end_date, location_list, admin_id = vote
+        id, topic, description, start_date, end_date, location_list, admin_id = vote
         matching_votes.append({
                             "id": id,
                             "topic": topic,
+                            "description": description,
                             "start_date": start_date,
                             "end_date": end_date,
                             "location": location_list,

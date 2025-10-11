@@ -22,19 +22,19 @@ class AdminScreen(MDScreen):
             self.manager.current = 'start'
         else:
             self.show_votes()
-            self.adjust_columns(Window.width)
-            Window.bind(on_resize=self.on_window_resize)
+            #self.adjust_columns(Window.width)
+            #Window.bind(on_resize=self.on_window_resize)
 
 
-    def on_window_resize(self, window, width, height):
-        self.adjust_columns(width)
+    #def on_window_resize(self, window, width, height):
+        #self.adjust_columns(width)
 
-    def adjust_columns(self, width):
-        container = self.ids.votes_container
-        if width > 800:  # jeśli szeroki ekran
-            container.cols = 2
-        else:  # wąski ekran
-            container.cols = 1
+    #def adjust_columns(self, width):
+    #    container = self.ids.votes_container
+    #    if width > 800: 
+    #        container.cols = 2
+    #    else:  
+    #        container.cols = 1
 
     def create_vote(self):
         self.manager.current = 'create'
@@ -52,14 +52,14 @@ class AdminScreen(MDScreen):
             card.vote_data = vote
             votes_container.add_widget(card)
 
-    def show_stats(self, id):
-        App.get_running_app().current_vote_stats = {'id': id}
+    def show_stats(self, id, topic, description):
+        App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description}
         self.manager.current = 'stats'
         
     
 
     def back(self):
-        self.manager.current = 'start'
+        self.manager.current = 'login'
 
 class VoteStatsCard(MDCard):
     vote_data = ObjectProperty({})

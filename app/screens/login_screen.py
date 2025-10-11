@@ -6,7 +6,6 @@ from kivy.app import App
 from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
-from kivy.uix.label import Label
 from database import check_login
 from functions import show_popup
 
@@ -24,9 +23,10 @@ class LoginScreen(MDScreen):
         title = "Login Screen"
         if user:
             App.get_running_app().current_user = user
-            if App.get_running_app().current_user.get('role') == 'user':
+            current_user = user
+            if current_user.get('role') == 'user':
                 self.manager.current = 'user'
-            elif App.get_running_app().current_user.get('role') == 'admin':
+            elif current_user.get('role') == 'admin':
                 self.manager.current = 'admin'
             #print(App.get_running_app().current_user)
         else:

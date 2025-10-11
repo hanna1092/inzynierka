@@ -8,18 +8,17 @@ from database import save_create_vote
 from functions import show_popup, verify_location
 import datetime
 from zoneinfo import ZoneInfo
-from kivy.properties import ObjectProperty
+from kivy.properties import ObjectProperty, StringProperty
 import re
 
 Builder.load_file("kivy/create_vote_screen.kv")
 
 
 class CreateVoteScreen(Screen):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.start_date = ""
-        self.end_date = ""
-        self.topic = ""
+    start_date = ObjectProperty()
+    end_date = ObjectProperty()
+    topic = StringProperty("")
+    description = StringProperty("")
 
     def on_pre_enter(self):
         self.current_user = App.get_running_app().current_user
@@ -28,6 +27,7 @@ class CreateVoteScreen(Screen):
 
         self.ids.topic.text = ""
         self.ids.field.text = ""
+        self.ids.description.text=""
         self.start_date = ""
         self.end_date = ""
 
@@ -42,6 +42,7 @@ class CreateVoteScreen(Screen):
     def create(self):
         admin_id = self.current_user['admin_id']
         self.topic = self.ids.topic.text.strip()
+        self.description = self.ids.description.text.strip()
         title = 'Create Vote'
 
         final_locations = []
@@ -51,9 +52,7 @@ class CreateVoteScreen(Screen):
             if not town_name:
                 continue
 
-            streets = [
-                sf.text.strip() for sf in town_box.street_container.children if sf.text.strip()
-            ]
+            streets = [sf.street_field.text.strip() for sf in town_box.street_container.children if hasattr(sf, "street_field") and sf.street_field.text.strip()]
 
             final_locations.append({
                 "town": town_name,
@@ -61,7 +60,7 @@ class CreateVoteScreen(Screen):
                 "streets": streets if streets else None
             })
 
-        valid, message = self.check_fields(self.topic, self.start_date, self.end_date, final_locations)
+        valid, message = self.check_fields(self.topic, self.start_date, self.end_date, final_locations, self.description)
         if not valid:
             return show_popup(title, message)
 
@@ -86,7 +85,7 @@ class CreateVoteScreen(Screen):
             if not valid:
                 return show_popup(title, message)
 
-        save_create_vote(self.topic, self.start_date, self.end_date, final_locations, admin_id)
+        save_create_vote(self.topic, self.description, self.start_date, self.end_date, final_locations, admin_id)
         show_popup("Create Vote", "Vote created successfully!")
 
     def show_date_picker(self):
@@ -109,8 +108,8 @@ class CreateVoteScreen(Screen):
         street_row = StreetRow()
         town_box.street_container.add_widget(street_row)
 
-    def check_fields(self, topic, start_date, end_date, final_locations):
-        if not (topic and start_date and end_date):
+    def check_fields(self, topic, start_date, end_date, final_locations, description):
+        if not (topic and description and start_date and end_date):
             return False, "All fields are required!"
         if not final_locations:
             return False, "Add at least one town"

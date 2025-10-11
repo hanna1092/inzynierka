@@ -6,16 +6,45 @@
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
+            padding: "24dp"
+            spacing: "20dp"
+
+            MDLabel:
+                text:  root.vote_data['topic'] if 'topic' in root.vote_data else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
+
+            MDLabel:
+                text:  root.vote_data['description'] if 'description' in root.vote_data else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+
+            MDSeparator:
+                height: "1dp"
+                color: 0.7,0.7,0.7,1 
+    
 
             MDRaisedButton:
                 text: 'Summary'
                 on_release: root.summary()
 
+            MDSeparator:
+                height: "1dp"
+                color: 0.7,0.7,0.7,1 
+
             MDBoxLayout:
                 id: graph
                 orientation: 'vertical'
                 size_hint_y: None
-                height: self.minimum_height
+                height: "400dp"
+                width: "400dp"
+                size_hint_x: 1
+                pos_hint: {"center_x": 0.5}
         
             MDRaisedButton:
                 text: 'Back'

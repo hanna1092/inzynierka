@@ -9,6 +9,7 @@ from screens.user_screen import UserScreen
 from screens.admin_screen import AdminScreen
 from screens.votes_stats_screen import VoteStatsScreen
 from database import init_db
+from kivy.lang import Builder
 
 
 
@@ -27,6 +28,7 @@ class App(MDApp):
         
     def build(self):
         init_db()
+        Builder.load_file("kivy/widgets.kv")
         sm = ScreenManager()
         #sm.add_widget(StartScreen(name='start'))
         sm.add_widget(LoginScreen(name='login'))

@@ -53,3 +53,6 @@ def show_popup(title, message):
                       size_hint=(0.8, 0.3))
     popup.open()
 
+def switch_screen(screen_manager, screen_name):
+    screen_manager.current = screen_name
+

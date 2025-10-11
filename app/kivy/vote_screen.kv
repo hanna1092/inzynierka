@@ -1,21 +1,46 @@
 <VoteScreen>:
     name: 'vote'
-    MDBoxLayout:
-        orientation: 'vertical'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height   
+            pos_hint: {"top": 1}
 
-        MDLabel:
-            text: root.current_vote['topic'] if 'topic' in root.current_vote else ''
 
-        MDTextField:
-            id: opinion_input
-            hint_text: 'Twoja opinia'
-            text: root.current_vote['opinion'] if 'opinion' in root.current_vote else ''
-            multiline: True
+            MDLabel:
+                text: root.current_vote['topic'] if 'topic' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
 
-        MDRaisedButton:
-            text: 'Vote'
-            on_release: root.vote()
 
-        MDRaisedButton:
-            text: 'Back'
-            on_release: root.back()
+            MDLabel:
+                text: root.current_vote['description'] if 'description' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+
+            MDTextField:
+                id: opinion_input
+                hint_text: 'Your opinion'
+                text: root.current_vote['opinion'] if 'opinion' in root.current_vote else ''
+                multiline: True
+                size_hint_x: 1
+                mode: "rectangle"
+
+            MDRaisedButton:
+                text: 'Vote'
+                size_hint_x: 1
+                on_release: root.vote()
+
+
+            MDRaisedButton:
+                text: 'Back'
+                on_release: root.back()

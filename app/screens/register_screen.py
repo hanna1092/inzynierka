@@ -48,7 +48,7 @@ class RegisterScreen(MDScreen):
             return
         save_user(name, last_name, email, password, street, town, postal_code)
         show_popup(title, "Registered successfully!")
-        self.manager.current = 'start'
+        self.manager.current = 'login'
 
     
     def check_password(self, password):
@@ -56,7 +56,7 @@ class RegisterScreen(MDScreen):
             return False, 'Password must be at least 14 characters long!'
         return True, ""
     
-    def check_fields(self, name, last_name, email, street, town, password, postal_code):
+    def check_fields(self, name, last_name, email, password, street, town, postal_code):
         if not (name and last_name and email and street and town and password and postal_code):
             return False, "All fields are required!"
         return True, ""

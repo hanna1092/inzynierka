@@ -6,7 +6,7 @@ from database import find_votes, find_votes_cast
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
 from kivy.properties import ObjectProperty, StringProperty
-
+from kivy.core.window import Window
 
 Builder.load_file("kivy/user_screen.kv")
 
@@ -18,6 +18,22 @@ class UserScreen(MDScreen):
             self.manager.current = 'start'
         else:
             self.show_votes()
+        #    self.adjust_columns(Window.width)
+        #    Window.bind(on_resize=self.on_window_resize)
+
+
+    #def on_window_resize(self, window, width, height):
+    #    self.adjust_columns(width)
+
+    #def adjust_columns(self, width):
+    #    container = self.ids.votes_container
+    #    container2 = self.ids.change_votes_container
+    #    if width > 800: 
+    #        container.cols = 2
+    #        container2.cols = 2
+    #    else:  
+    #        container.cols = 1
+    #        container2.cols = 1
 
     def show_votes(self):
         town = self.current_user['town']
@@ -31,26 +47,22 @@ class UserScreen(MDScreen):
         votes_container = self.ids.votes_container
         votes_container.clear_widgets()
 
-        label = TitleLabel()
-        label.text = "Avaliable Votes"
-        votes_container.add_widget(label)
+        change_votes_container = self.ids.change_votes_container
+        change_votes_container.clear_widgets()
+
         
         for vote in votes:
             card = VoteCard()
             card.vote_data = vote
             votes_container.add_widget(card)
 
-        label2 = TitleLabel()
-        label2.text = "Change Votes"
-        votes_container.add_widget(label2)
-
         for casted_vote in casted_votes:
             card = VoteCard()
             card.vote_data = casted_vote
-            votes_container.add_widget(card)
+            change_votes_container.add_widget(card)
 
-    def vote(self, id, topic, opinion = ""):
-        App.get_running_app().current_vote = {'id': id, 'topic' :topic, 'opinion' : opinion}
+    def vote(self, id, topic, description, opinion = ""):
+        App.get_running_app().current_vote = {'id': id, 'topic' :topic, 'description': description, 'opinion' : opinion}
         self.manager.current = 'vote'
 
 
