@@ -4,9 +4,16 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04   
+    runs-on: ubuntu-22.04   # zalecane
     steps:
       - uses: actions/checkout@v4
+
+      - name: Pre-install and accept Android SDK licenses
+        run: |
+          sudo apt update
+          sudo apt install -y libtinfo5
+          yes | sudo $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          yes | sudo $ANDROID_HOME/cmdline-tools/bin/sdkmanager --licenses || true
 
       - name: Build APK
         uses: digreatbrian/buildozer-action@v2
@@ -19,4 +26,5 @@ jobs:
         with:
           name: package
           path: ./bin/*.apk
+
 
