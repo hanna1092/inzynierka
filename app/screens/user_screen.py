@@ -11,7 +11,9 @@ from kivy.core.window import Window
 Builder.load_file("kivy/user_screen.kv")
 
 class UserScreen(MDScreen):
-    
+
+    vote_type = StringProperty()
+    #vote_type = "calendar"
     def on_pre_enter(self):
         self.current_user = App.get_running_app().current_user
         if not self.current_user or self.current_user.get('role') != 'user':
@@ -61,9 +63,15 @@ class UserScreen(MDScreen):
             card.vote_data = casted_vote
             change_votes_container.add_widget(card)
 
-    def vote(self, id, topic, description, opinion = ""):
-        App.get_running_app().current_vote = {'id': id, 'topic' :topic, 'description': description, 'opinion' : opinion}
-        self.manager.current = 'vote'
+    def vote(self, id, vote_type, topic, description, opinion = "", polygon_location={}):
+        App.get_running_app().current_vote = {'id': id, 'topic' :topic, 'description': description, 'opinion' : opinion, 'polygon_location': polygon_location}
+        self.vote_type = vote_type
+        if self.vote_type == "text":
+            self.manager.current = 'vote'
+        elif self.vote_type == "calendar":
+            self.manager.current = "calendar"
+        elif self.vote_type == "map":
+            self.manager.current = 'map'
 
 
     def back(self):

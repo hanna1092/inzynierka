@@ -39,7 +39,7 @@
             text_color: app.color
             md_bg_color: app.background_color
             size_hint: 1, 1
-            on_release: app.root.get_screen('user').vote(root.vote_data['id'], root.vote_data['topic'], root.vote_data['description'], root.vote_data['opinion'] if 'opinion' in root.vote_data else '')
+            on_release: app.root.get_screen('user').vote(root.vote_data['id'], root.vote_data['vote_type'], root.vote_data['topic'], root.vote_data['description'], root.vote_data['opinion'] if 'opinion' in root.vote_data else '', root.vote_data['polygon_location'] if 'polygon_location' in root.vote_data else '')
 
 
 <UserScreen>

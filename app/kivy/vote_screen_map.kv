@@ -1,0 +1,60 @@
+<MarkerPopup>:
+    size_hint: None, None
+    source: "mapview/icons/marker.png"
+    BoxLayout:
+        orientation: "vertical"
+        size_hint: None, None
+        size: 150, 50
+        padding: 5
+        Button:
+            text: "Select area"
+            size_hint_y: None
+            height: 40
+            on_release: root.select_area()
+            
+<VoteScreenMap>:
+    name: 'vote'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height   
+            pos_hint: {"top": 1}
+
+
+            MDLabel:
+                text: root.current_vote['topic'] if 'topic' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
+
+
+            MDLabel:
+                text: root.current_vote['description'] if 'description' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+
+
+            MapView:
+                id: mapview
+                zoom: 15
+                size_hint_y: None
+                height: 400  
+                
+
+            MDRaisedButton:
+                text: 'Vote'
+                size_hint_x: 1
+                on_release: root.vote()
+
+
+            MDRaisedButton:
+                text: 'Back'
+                on_release: root.back()

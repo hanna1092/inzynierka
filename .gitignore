@@ -60,3 +60,5 @@ pytest_cache/
 # Personal config (opcjonalnie)
 .env
 *.env
+
+cache

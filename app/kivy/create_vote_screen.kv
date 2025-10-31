@@ -83,6 +83,29 @@
         height: dp(48)
         on_release: root.parent_screen.add_street_field(root)
 
+<MapWidget>
+    orientation: "vertical"
+    spacing: dp(10)
+    size_hint_y: None
+    height: self.minimum_height
+    MapView:
+        id: mapview
+        lat: 52.2297
+        lon: 21.0122
+        zoom: 20
+        size_hint_y: None
+        height: 400  
+        on_touch_down: root.on_map_touch(self, args[1])
+
+    MDRaisedButton:
+        id: save_polygon
+        text: "Save Polygon"
+        on_release: root.save_polygon()
+
+    MDRaisedButton:
+        id: delete_polygon
+        text: "Delete Polygon"
+        on_release: root.delete_polygon()
 
 <CreateVoteScreen>:
     name: 'create'
@@ -124,6 +147,11 @@
                 icon_right: "calendar"
                 mode: "rectangle"
                 on_focus: if self.focus: root.show_date_picker()
+
+            MDRaisedButton:
+                id: type
+                text: "Choose vote type"
+                on_release: root.menu_open()
 
             MDBoxLayout:
                 id: location_container

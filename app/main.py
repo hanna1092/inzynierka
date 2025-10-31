@@ -8,6 +8,8 @@ from screens.create_vote_screen import CreateVoteScreen
 from screens.user_screen import UserScreen
 from screens.admin_screen import AdminScreen
 from screens.votes_stats_screen import VoteStatsScreen
+from screens.vote_screen_calendar import VoteScreenCalendar
+from screens.vote_screen_map import VoteScreenMap
 from database import init_db
 from kivy.lang import Builder
 
@@ -38,6 +40,8 @@ class App(MDApp):
         sm.add_widget(UserScreen(name='user'))
         sm.add_widget(AdminScreen(name='admin'))
         sm.add_widget(VoteStatsScreen(name="stats"))
+        sm.add_widget(VoteScreenCalendar(name="calendar"))
+        sm.add_widget(VoteScreenMap(name="map"))
         return sm
     
     

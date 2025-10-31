@@ -20,6 +20,7 @@ class AdminScreen(MDScreen):
         self.current_user = App.get_running_app().current_user
         if not self.current_user or self.current_user.get('role') != 'admin':
             self.manager.current = 'start'
+            return
         else:
             self.show_votes()
             #self.adjust_columns(Window.width)
@@ -52,8 +53,8 @@ class AdminScreen(MDScreen):
             card.vote_data = vote
             votes_container.add_widget(card)
 
-    def show_stats(self, id, topic, description):
-        App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description}
+    def show_stats(self, id, topic, description, type):
+        App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description, 'type': type}
         self.manager.current = 'stats'
         
     

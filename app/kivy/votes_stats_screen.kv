@@ -1,3 +1,78 @@
+<MapStats>
+    id: mapview
+    zoom: 15
+    size_hint_y: None
+    height: 400 
+     
+
+<Calendar>
+    id: calendar
+    size_hint_y: None
+    height: 400
+
+<MonthYearLabel>:
+    color: 0, 0, 0, 1      
+    font_size: '20sp'      
+    size_hint: (0.6, 0.1)
+    text_size: self.size
+    halign: "center"
+    valign: "middle"
+
+<ArrowButton>:
+    background_normal: ""
+    background_down: ""
+    color: 0, 0, 0, 1
+    size_hint: .1, .1
+
+#:import Gradient kivy_gradient.Gradient
+<Legend>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: dp(70)
+    padding: dp(5)
+    spacing: dp(5)
+
+    Label:
+        id: title_label
+        text: "Legend"
+        size_hint_y: None
+        height: dp(20)
+        halign: "center"
+        valign: "middle"
+        text_size: self.size
+        color: app.color
+
+    Widget:
+        id: gradient_bar
+        size_hint_y: None
+        height: dp(20)
+        canvas.before:
+            Rectangle:
+                id: rect
+                pos: self.pos
+                size: self.size
+                texture: Gradient.horizontal(root.get_color(root.min_value/root.max_value),root.get_color(1))
+
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(20)
+        MDLabel:
+            text: str(root.min_value)
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
+            theme_text_color: "Custom"
+            text_color: app.color
+        MDLabel:
+            text: str(root.max_value)
+            halign: "right"
+            valign: "middle"
+            text_size: self.size
+            theme_text_color: "Custom"
+            text_color: app.color
+
+<SummaryText>
+    text: root.text
 <VoteStatsScreen>:
     name: 'stats'
     ScrollView:
@@ -28,10 +103,25 @@
                 height: "1dp"
                 color: 0.7,0.7,0.7,1 
     
+            MDBoxLayout:
+                id: summary
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: "12dp"
+                spacing: "12dp"
 
-            MDRaisedButton:
-                text: 'Summary'
-                on_release: root.summary()
+                MDRaisedButton:
+                    text: 'Summary'
+                    size_hint_y: None
+                    height: "40dp"
+                    on_release: root.summary()
+
+                MDBoxLayout:
+                    id: summary_content
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
 
             MDSeparator:
                 height: "1dp"

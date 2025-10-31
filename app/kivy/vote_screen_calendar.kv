@@ -1,0 +1,48 @@
+<VoteScreenCalendar>:
+    name: 'vote'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "24dp"
+            spacing: "20dp"
+            size_hint_y: None
+            height: self.minimum_height   
+            pos_hint: {"top": 1}
+
+
+            MDLabel:
+                text: root.current_vote['topic'] if 'topic' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.color
+
+
+            MDLabel:
+                text: root.current_vote['description'] if 'description' in root.current_vote else ''
+                text_size: self.width, None
+                size_hint_y: None
+                height: self.texture_size[1]
+
+
+            MDTextField:
+                id: opinion_input
+                size_hint_y: None
+                height: dp(48)
+                hint_text: "Choose start and end date"
+                icon_right: "calendar"
+                mode: "rectangle"
+                on_focus: if self.focus: root.show_date_picker()
+
+            MDRaisedButton:
+                text: 'Vote'
+                size_hint_x: 1
+                on_release: root.vote()
+
+
+            MDRaisedButton:
+                text: 'Back'
+                on_release: root.back()

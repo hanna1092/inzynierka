@@ -4,12 +4,19 @@ from kivy.lang import Builder
 from kivymd.uix.pickers import MDDatePicker
 from kivymd.uix.textfield import MDTextField
 from kivy.uix.boxlayout import BoxLayout
+from kivymd.uix.boxlayout import MDBoxLayout
 from database import save_create_vote
 from functions import show_popup, verify_location
 import datetime
 from zoneinfo import ZoneInfo
 from kivy.properties import ObjectProperty, StringProperty
+from kivymd.uix.menu import MDDropdownMenu
 import re
+from mapview import MapView, MapMarker, MapLayer
+from kivy.graphics import Color, Line, Triangle, Mesh
+from kivy.uix.floatlayout import FloatLayout
+from map_functions import PolygonLayer, add_marker
+
 
 Builder.load_file("kivy/create_vote_screen.kv")
 
@@ -19,6 +26,9 @@ class CreateVoteScreen(Screen):
     end_date = ObjectProperty()
     topic = StringProperty("")
     description = StringProperty("")
+    vote_type = StringProperty()
+    map_widget = None
+    polygon_location = None
 
     def on_pre_enter(self):
         self.current_user = App.get_running_app().current_user
@@ -44,6 +54,13 @@ class CreateVoteScreen(Screen):
         self.topic = self.ids.topic.text.strip()
         self.description = self.ids.description.text.strip()
         title = 'Create Vote'
+        if self.map_widget:
+            self.polygon_location = {
+                i: {'points': data['points']}
+                for i, data in self.map_widget.polygons_dict.items()
+            }
+        else:
+            self.polygon_location = None
 
         final_locations = []
         for town_box in self.ids.location_container.children:
@@ -85,7 +102,7 @@ class CreateVoteScreen(Screen):
             if not valid:
                 return show_popup(title, message)
 
-        save_create_vote(self.topic, self.description, self.start_date, self.end_date, final_locations, admin_id)
+        save_create_vote(self.vote_type, self.topic, self.description, self.start_date, self.end_date, final_locations, admin_id, self.polygon_location)
         show_popup("Create Vote", "Vote created successfully!")
 
     def show_date_picker(self):
@@ -98,6 +115,30 @@ class CreateVoteScreen(Screen):
             self.start_date = date_range[0]
             self.end_date = date_range[-1]
             self.ids.field.text = f"{self.start_date} – {self.end_date}"
+
+    def menu_open(self):
+        vote_types = ["text", "calendar", "map"]
+        menu_items = [{"text": item, "on_release": lambda x=item: self.menu_callback(x),}
+                      for item in vote_types]
+        
+        self.menu = MDDropdownMenu(
+            caller=self.ids.type, items=menu_items
+        )
+        self.menu.open()
+
+    def menu_callback(self, item):
+        self.ids.type.text = item
+        self.vote_type = item
+        self.menu.dismiss()
+
+        if item == "map":
+            if not self.map_widget:
+                self.map_widget = MapWidget()
+                self.ids.scroller_box.add_widget(self.map_widget, index=4)  
+        else:
+            if self.map_widget:
+                self.ids.scroller_box.remove_widget(self.map_widget)
+                self.map_widget = None
 
     def add_location_field(self, type):
         if type == "Town":
@@ -159,3 +200,65 @@ class TownBox(BoxLayout):
 
 class StreetRow(BoxLayout):
     pass
+
+class MapWidget(MDBoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        #self.saved_polygons = []
+        self.polygons_dict = {}
+        self.saved_markers = []
+        self.current_polygon = PolygonLayer([], self.ids.mapview)
+        self.current_markers = []
+        self.polygon_points = []
+        self.next_index = 0
+        self.ids.mapview.add_layer(self.current_polygon)
+
+    def on_map_touch(self, instance, touch):
+        if instance.collide_point(*touch.pos) and touch.is_double_tap:
+            x_local = touch.x - instance.pos[0]
+            y_local = touch.y - instance.pos[1]
+            lat, lon = instance.get_latlon_at(x_local, y_local)
+
+            m = add_marker(self.ids.mapview, lat, lon)
+            self.current_markers.append(m)
+            self.current_polygon.points.append((lat, lon))
+            self.current_polygon.reposition()
+            print(self.polygon_points)
+
+    def save_polygon(self):
+        if not self.current_polygon.points:
+            return
+        #self.saved_polygons.append(self.current_polygon)
+        self.polygons_dict[self.next_index] = {'points': self.current_polygon.points,
+            'layer': self.current_polygon}
+        self.saved_markers.append(list(self.current_markers))
+        self.polygon_points.append(list(self.current_polygon.points))
+
+        self.current_polygon = PolygonLayer([], self.ids.mapview)
+        self.ids.mapview.add_layer(self.current_polygon)
+        self.current_markers = []
+        self.next_index +=1
+
+    def delete_polygon(self):
+        #print(self.polygons_dict)
+        if self.current_polygon.points:
+            polygon_to_remove = self.current_polygon
+            markers_to_remove = self.current_markers
+        elif self.polygons_dict:
+            index = max(self.polygons_dict.keys())
+            polygon_to_remove = self.polygons_dict[index]['layer']
+            del self.polygons_dict[index]
+            markers_to_remove = self.saved_markers.pop()
+            self.polygon_points.pop()
+        else: 
+            return
+
+        for m in markers_to_remove:
+            self.ids.mapview.remove_marker(m)
+        if polygon_to_remove in self.ids.mapview._layers:
+            self.ids.mapview.remove_layer(polygon_to_remove)
+        self.current_polygon = PolygonLayer([], self.ids.mapview)
+        self.ids.mapview.add_layer(self.current_polygon)
+        self.current_markers = []
+
+

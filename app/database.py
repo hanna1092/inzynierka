@@ -33,16 +33,35 @@ def init_db():
     
     cursor.execute("""CREATE TABLE if not exists votes(
                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   type TEXT,
                    topic TEXT,
                    description TEXT,
                    start_date TEXT,
                    end_date TEXT,
                    location TEXT,
+                   polygon_location,
                    admin_id INTEGER
                    )
                 """)
     
-    cursor.execute("""CREATE TABLE if not exists opinions(
+    cursor.execute("""CREATE TABLE if not exists opinions_text(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   user_id INTEGER,
+                   vote_id INTEGER,
+                   opinion TEXT
+                   )
+                """)
+    
+    cursor.execute("""CREATE TABLE if not exists opinions_calendar(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   user_id INTEGER,
+                   vote_id INTEGER,
+                   start_date TEXT,
+                   end_date TEXT
+                   )
+                """)
+    
+    cursor.execute("""CREATE TABLE if not exists opinions_map(
                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                    user_id INTEGER,
                    vote_id INTEGER,
@@ -60,10 +79,10 @@ def init_db():
     #cursor.execute("""
     #        INSERT INTO admins (name, last_name, email, password, role)
     #        VALUES (?, ?, ?, ?, ?)
-    #    """, ("admin", "admin", "admin2@admin.com", hashed_password.decode('utf-8'), "admin"))
+    #    """, ("admin", "admin", "admin@admin.com", hashed_password.decode('utf-8'), "admin"))
     
-    conn.commit()
-    conn.close()
+    #conn.commit()
+    #conn.close()
 
 def save_user(name, last_name, email, password, street, town, postal_code, role = 'user'):
     conn = sqlite3.connect(DB_NAME)
@@ -128,14 +147,14 @@ def check_email(email):
         return False
     return True
 
-def save_create_vote(topic, description, start_date, end_date, location, admin_id):
+def save_create_vote(type, topic, description, start_date, end_date, location, admin_id, polygon_location):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
-
+    polygon_location_save = json.dumps(polygon_location)
     cursor.execute("""
-            INSERT INTO votes (topic, description, start_date, end_date, location, admin_id)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (topic, description, str(start_date), str(end_date), None, admin_id))
+            INSERT INTO votes (type, topic, description, start_date, end_date, location, polygon_location, admin_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (type, topic, description, str(start_date), str(end_date), None, polygon_location_save, admin_id))
     
     vote_id = cursor.lastrowid
     for loc in location:
@@ -162,18 +181,21 @@ def find_votes(town, street, postal_code, user_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id
+        SELECT v.id, v.type, v.topic, v.description, v.start_date, v.end_date, v.polygon_location, v.admin_id
         FROM votes v
         WHERE v.start_date <= ? AND v.end_date >= ? AND NOT EXISTS (
-              SELECT 1 FROM opinions o
-              WHERE o.vote_id = v.id AND o.user_id = ?
-          )
+              SELECT 1 FROM opinions_text ot
+              WHERE ot.vote_id = v.id AND ot.user_id = ?
+          ) AND NOT EXISTS (SELECT 1 FROM opinions_calendar oc
+              WHERE oc.vote_id = v.id AND oc.user_id = ?)
+            AND NOT EXISTS (SELECT 1 FROM opinions_map om
+              WHERE om.vote_id = v.id AND om.user_id = ?)
         ORDER BY end_date ASC
-    """, (today, today, user_id))
+    """, (today, today, user_id, user_id, user_id))
     votes = cursor.fetchall()
-
     matching_votes = []
-    for vote_id, topic, description, start_date, end_date, admin_id in votes:
+    for vote_id, vote_type, topic, description, start_date, end_date, polygon_location_json, admin_id in votes:
+        polygon_location = json.loads(polygon_location_json)
         cursor.execute("""
             SELECT 1 FROM locations
             WHERE vote_id = ?
@@ -185,50 +207,137 @@ def find_votes(town, street, postal_code, user_id):
         if cursor.fetchone():
             matching_votes.append({
                 "id": vote_id,
+                "vote_type": vote_type,
                 "topic": topic,
                 "description": description,
                 "start_date": start_date,
                 "end_date": end_date,
-                "admin_id": admin_id
+                "admin_id": admin_id,
+                "polygon_location": polygon_location
             })
 
     conn.close()
     return matching_votes
+#def find_votes_cast(user_id):
+    #today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    #conn = sqlite3.connect(DB_NAME)
+    #cursor = conn.cursor()
+    #cursor.execute("""SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ? ORDER BY v.end_date ASC""", (user_id, today, today,))
+    #votes = cursor.fetchall()
+    #matching_votes = []
+    #for vote in votes:
+    #   id, topic, description, start_date, end_date, admin_id, opinion = vote
+    #
+    #    matching_votes.append({
+    #                "id": id,
+    #                "topic": topic,
+    #                "description": description,
+    #                "start_date": start_date,
+    #                "end_date": end_date,
+    #                "admin_id": admin_id,
+    #                "opinion" : opinion
+    #            }) 
+    #return matching_votes
+
 
 def find_votes_cast(user_id):
     today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
+    results = []
+
     cursor.execute("""
-                   SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id, o.opinion FROM opinions as 'o' JOIN votes as 'v' ON o.vote_id = v.id WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ? ORDER BY v.end_date ASC""", (user_id, today, today,))
-    votes = cursor.fetchall()
-    matching_votes = []
-    for vote in votes:
-       id, topic, description, start_date, end_date, admin_id, opinion = vote
-       matching_votes.append({
-                    "id": id,
-                    "topic": topic,
-                    "description": description,
-                    "start_date": start_date,
-                    "end_date": end_date,
-                    "admin_id": admin_id,
-                    "opinion" : opinion
-                }) 
-    return matching_votes
+        SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id, 'text', o.opinion
+        FROM votes v
+        JOIN opinions_text o ON o.vote_id = v.id
+        WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ?
+    """, (user_id, today, today))
+    for row in cursor.fetchall():
+        id, topic, description, start_date, end_date, admin_id, vote_type, opinion = row
+        results.append({
+            "id": id, "topic": topic, "description": description,
+            "start_date": start_date, "end_date": end_date, "admin_id": admin_id,
+            "opinion": opinion, "vote_type": vote_type
+        })
+
+    cursor.execute("""
+        SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.admin_id, 'calendar', o.start_date, o.end_date
+        FROM votes v
+        JOIN opinions_calendar o ON o.vote_id = v.id
+        WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ?
+    """, (user_id, today, today))
+    for row in cursor.fetchall():
+        id, topic, description, start_date, end_date, admin_id, vote_type, sel_start, sel_end = row
+        results.append({
+            "id": id, "topic": topic, "description": description,
+            "start_date": start_date, "end_date": end_date, "admin_id": admin_id,
+            "opinion": {"start_date": sel_start, "end_date": sel_end}, "vote_type": vote_type
+        })
+
+    cursor.execute("""
+        SELECT v.id, v.topic, v.description, v.start_date, v.end_date, v.polygon_location, v.admin_id, 'map', o.opinion
+        FROM votes v
+        JOIN opinions_map o ON o.vote_id = v.id
+        WHERE o.user_id = ? AND v.start_date <= ? AND v.end_date >= ?
+    """, (user_id, today, today))
+    for row in cursor.fetchall():
+        id, topic, description, start_date, end_date, polygon_location_json, admin_id, vote_type, opinion = row
+        polygon_location = json.loads(polygon_location_json)
+        results.append({
+            "id": id, "topic": topic, "description": description,
+            "start_date": start_date, "end_date": end_date, "polygon_location": polygon_location, "admin_id": admin_id,
+            "opinion": opinion, "vote_type": vote_type
+        })
+
+    conn.close()
+    return results
 
 
-def save_opinion(user_id, vote_id, opinion):
+def save_opinion_text(user_id, vote_id, opinion):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
-    cursor.execute("""SELECT id FROM opinions WHERE user_id=? AND vote_id=?""", (user_id, vote_id))
+    cursor.execute("""SELECT id FROM opinions_text WHERE user_id=? AND vote_id=?""", (user_id, vote_id))
     opinion_id = cursor.fetchone()
 
     if opinion_id is None:
-        cursor.execute("""INSERT INTO opinions (user_id, vote_id, opinion) VALUES (?, ?, ?)""",
+        cursor.execute("""INSERT INTO opinions_text (user_id, vote_id, opinion) VALUES (?, ?, ?)""",
                    (user_id, vote_id, opinion))
     else:
-        cursor.execute("""UPDATE opinions SET opinion=? WHERE id=?""",
+        cursor.execute("""UPDATE opinions_text SET opinion=? WHERE id=?""",
                    (opinion, opinion_id[0]))
+
+    conn.commit()
+    conn.close()
+
+def save_opinion_calendar(user_id, vote_id, start_date, end_date):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT id FROM opinions_calendar WHERE user_id=? AND vote_id=?""", (user_id, vote_id))
+    opinion_id = cursor.fetchone()
+
+    if opinion_id is None:
+        cursor.execute("""INSERT INTO opinions_calendar (user_id, vote_id, start_date, end_date) VALUES (?, ?, ?, ?)""",
+                   (user_id, vote_id, start_date, end_date))
+    else:
+        cursor.execute("""UPDATE opinions_calendar SET start_date = ?, end_date = ? WHERE id=?""",
+                   (start_date, end_date, opinion_id[0]))
+
+    conn.commit()
+    conn.close()
+
+def save_opinion_map(user_id, vote_id, area_index):
+    #area_points_json = json.dumps(area_points)
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT id FROM opinions_map WHERE user_id=? AND vote_id=?""", (user_id, vote_id))
+    opinion_id = cursor.fetchone()
+
+    if opinion_id is None:
+        cursor.execute("""INSERT INTO opinions_map (user_id, vote_id, opinion) VALUES (?, ?, ?)""",
+                   (user_id, vote_id, area_index))
+    else:
+        cursor.execute("""UPDATE opinions_map SET opinion = ? WHERE id=?""",
+                   (area_index, opinion_id[0]))
 
     conn.commit()
     conn.close()
@@ -241,14 +350,17 @@ def find_admins_votes(admin_id):
 
     matching_votes = []
     for vote in votes:
-        id, topic, description, start_date, end_date, location_list, admin_id = vote
+        id, type, topic, description, start_date, end_date, location_list, polygon_location_json, admin_id = vote
+        polygon_location = json.loads(polygon_location_json)
         matching_votes.append({
                             "id": id,
+                            "type": type,
                             "topic": topic,
                             "description": description,
                             "start_date": start_date,
                             "end_date": end_date,
                             "location": location_list,
+                            "polygon_location": polygon_location,
                             "admin_id": admin_id
                         })
     conn.close()
@@ -259,11 +371,68 @@ def vote_stats_info(admin_id, vote_id):
     cursor = conn.cursor()
     cursor.execute("""SELECT COUNT(DISTINCT u.id) FROM users u JOIN locations l ON u.town = l.town AND u.postal_code = l.postal_code AND (l.street IS NULL OR u.street = l.street) WHERE l.vote_id = ?""", (vote_id,) )
     all_users = cursor.fetchone()
-    cursor.execute("""SELECT COUNT(*) FROM votes AS v JOIN opinions AS o ON v.id = o.vote_id WHERE v.id = ?""", (vote_id,))
-    given_opinions = cursor.fetchone()
+    cursor.execute("""SELECT COUNT(*) FROM votes AS v JOIN opinions_text AS ot ON v.id = ot.vote_id WHERE v.id = ?""", (vote_id,))
+    given_opinions = cursor.fetchone()[0]
+    cursor.execute("""SELECT COUNT(*) FROM votes AS v JOIN opinions_calendar AS oc ON v.id = oc.vote_id WHERE v.id = ?""", (vote_id,))
+    given_opinions += cursor.fetchone()[0]
+    cursor.execute("""SELECT COUNT(*) FROM votes AS v JOIN opinions_map AS om ON v.id = om.vote_id WHERE v.id = ?""", (vote_id,))
+    given_opinions += cursor.fetchone()[0]
     conn.close()
     all_users_number = all_users[0]
-    given_opinions_number = given_opinions[0]
+    given_opinions_number = given_opinions
 
-    #print(all_users_number, given_opinions_number)
+    #print("xd", all_users_number, given_opinions_number)
     return all_users_number, given_opinions_number
+
+def map_summary(vote_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT polygon_location FROM votes as v  WHERE v.id = ?""", (vote_id,))
+    locations_json = cursor.fetchone()
+    locations = json.loads(locations_json[0])
+    conn.close()
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT opinion, COUNT(*) FROM opinions_map WHERE vote_id = ? GROUP BY opinion""", (vote_id,))
+    counts = dict(cursor.fetchall())
+    conn.close()
+    return counts, locations
+
+
+
+def calendar_summary(vote_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT start_date, end_date FROM opinions_calendar
+        WHERE vote_id = ?
+    """, (vote_id,))
+    
+    counts = {} 
+    for start_str, end_str in cursor.fetchall():
+        start = datetime.datetime.strptime(start_str, "%Y-%m-%d").date()
+        end = datetime.datetime.strptime(end_str, "%Y-%m-%d").date()
+        delta = (end - start).days
+        for i in range(delta + 1):
+            day = start + datetime.timedelta(days=i)
+            counts[day] = counts.get(day, 0) + 1
+
+    conn.close()
+    return counts
+
+def text_summary(vote_id):
+    opinions = []
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""SELECT topic, description FROM votes as v  WHERE v.id = ?""", (vote_id,))
+    topic, description = cursor.fetchone()
+    cursor.execute("""SELECT opinion FROM opinions_text WHERE vote_id = ?""", (vote_id,))
+    opinions_result = cursor.fetchall()
+    for opinion in opinions_result:
+        opinion = str(opinion)
+        print(opinion)
+        opinion = opinion[2:(len(opinion) - 3)]
+        print(opinion)
+        opinions.append(opinion)
+
+    return topic, description, opinions

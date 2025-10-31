@@ -42,7 +42,7 @@
             icon_color: app.color
             md_bg_color: app.background_color
             size_hint: 1, 1
-            on_release: app.root.get_screen('admin').show_stats(root.vote_data['id'], root.vote_data['topic'], root.vote_data['description'])
+            on_release: app.root.get_screen('admin').show_stats(root.vote_data['id'], root.vote_data['topic'], root.vote_data['description'], root.vote_data['type'])
 
 
 <AdminScreen>:
