@@ -37,7 +37,7 @@ version = 0.1
 
 # (list) Application requirements
 # comma separated e.g. requirements = sqlite3,kivy
-requirements = python3,kivy,sqlite3,kivymd=2.0.0,requests,bcrypt,pillow,matplotlib,KivyCalendar,owslib,pygments
+requirements = python3,kivy,sqlite3,kivymd==2.0.0,requests,bcrypt,pillow,matplotlib,KivyCalendar,owslib,pygments
 
 # (str) Custom source folders for requirements
 # Sets custom source for any requirements with recipes
@@ -254,8 +254,8 @@ android.accept_sdk_license = True
 #android.add_libs_arm64_v8a = libs/android-v8/*.so
 #android.add_libs_x86 = libs/android-x86/*.so
 #android.add_libs_mips = libs/android-mips/*.so
-android.add_libs_arm64_v8a = libxml2.a, libxslt.a
-android.add_static_libs_arm64_v8a = libxml2, libxslt
+#android.add_libs_arm64_v8a = libxml2.a, libxslt.a
+#android.add_static_libs_arm64_v8a = libxml2, libxslt
 
 
 # (bool) Indicate whether the screen should stay on
