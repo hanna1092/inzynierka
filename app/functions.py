@@ -2,6 +2,8 @@ from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from owslib.wfs import WebFeatureService
 import re
+import os
+os.environ["OWSLIB_DISABLE_LXML"] = "1"
 
 WFS_URL = "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej"
 
@@ -30,6 +32,7 @@ def verify_location(town, postal_code, streets = None):
             filter=filter_town_post
         )
         response_text = response.read().decode("utf-8")
+        print(response_text)
 
         if "<gml:featureMember" not in response_text:
             return False, f"Town {town} or postal code {postal_code} are incorrect"
