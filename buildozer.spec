@@ -184,7 +184,7 @@ android.accept_sdk_license = True
 
 # (list) Put these files or directories in the apk assets directory.
 # Either form may be used, and assets need not be in 'source.include_exts'.
-android.add_assets = ../app_data.db
+#android.add_assets = ../app_data.db
 # 2) android.add_assets = source_asset_path:destination_asset_relative_path
 #android.add_assets =
 
