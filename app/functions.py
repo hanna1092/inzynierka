@@ -2,8 +2,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from owslib.wfs import WebFeatureService
 import re
-import os
-os.environ["OWSLIB_DISABLE_LXML"] = "1"
+
 
 WFS_URL = "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej"
 
