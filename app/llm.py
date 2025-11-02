@@ -1,7 +1,8 @@
 #from transformers import AutoModelForCausalLM, AutoTokenizer, TextStreamer
 #from peft import PeftModel
 #import os
-import json
+#import json
+import requests
 
 
 def summarization(topic, description, opinions):
