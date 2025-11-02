@@ -37,7 +37,7 @@ version = 0.1
 
 # (list) Application requirements
 # comma separated e.g. requirements = sqlite3,kivy
-requirements = python3,kivy,sqlite3,kivymd,requests,bcrypt,pillow,matplotlib,KivyCalendar,owslib,pyproj,lxml==5.3.1,kivy-gradient
+requirements = python3,kivy,sqlite3,kivymd,requests,bcrypt,pillow,matplotlib,KivyCalendar,owslib,pyproj,lxml==5.3.1,kivygradient
 
 # (str) Custom source folders for requirements
 # Sets custom source for any requirements with recipes
