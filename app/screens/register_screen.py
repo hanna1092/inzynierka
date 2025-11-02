@@ -3,7 +3,7 @@ from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from database import save_user, check_email
-from functions import show_popup, verify_location
+from functions import show_popup
 import re
 
 
@@ -42,7 +42,8 @@ class RegisterScreen(MDScreen):
         if not valid:
             show_popup(title, message)
             return
-        valid, message = verify_location(town, postal_code, [street])
+        #valid, message = verify_location(town, postal_code, [street])
+        valid = True
         if not valid:
             show_popup(title, message)
             return

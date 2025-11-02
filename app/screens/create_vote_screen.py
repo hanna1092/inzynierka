@@ -6,7 +6,7 @@ from kivymd.uix.textfield import MDTextField
 from kivy.uix.boxlayout import BoxLayout
 from kivymd.uix.boxlayout import MDBoxLayout
 from database import save_create_vote
-from functions import show_popup, verify_location
+from functions import show_popup
 import datetime
 from zoneinfo import ZoneInfo
 from kivy.properties import ObjectProperty, StringProperty
@@ -94,11 +94,13 @@ class CreateVoteScreen(Screen):
             postal = loc["postal_code"]
             streets = loc["streets"] or []
 
-            valid, message = verify_location(town, postal)
+            #valid, message = verify_location(town, postal)
+            valid = True
             if not valid:
                 return show_popup(title, message)
 
-            valid, message = verify_location(town, postal, streets)
+            #valid, message = verify_location(town, postal, streets)
+            valid = True
             if not valid:
                 return show_popup(title, message)
 
