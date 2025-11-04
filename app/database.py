@@ -74,15 +74,16 @@ def init_db():
                    town TEXT,
                    postal_code TEXT,
                    street TEXT)""")
-    #password = "admin"
-    #hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-    #cursor.execute("""
-    #        INSERT INTO admins (name, last_name, email, password, role)
-    #        VALUES (?, ?, ?, ?, ?)
-    #    """, ("admin", "admin", "admin@admin.com", hashed_password.decode('utf-8'), "admin"))
     
-    #conn.commit()
-    #conn.close()
+    password = "admin"
+    hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    cursor.execute("""
+            INSERT OR IGNORE INTO admins (name, last_name, email, password, role)
+            VALUES (?, ?, ?, ?, ?)
+        """, ("admin", "admin", "admin@admin.com", hashed_password.decode('utf-8'), "admin"))
+    
+    conn.commit()
+    conn.close()
 
 def save_user(name, last_name, email, password, street, town, postal_code, role = 'user'):
     conn = sqlite3.connect(DB_NAME)
