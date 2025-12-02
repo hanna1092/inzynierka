@@ -2,18 +2,18 @@ from kivy.app import App
 from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
-from database import find_votes, find_votes_cast
+from database_functions import find_votes, find_votes_cast, check_backend_connection
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
 from kivy.properties import ObjectProperty, StringProperty
 from kivy.core.window import Window
+from functions import show_popup
 
 Builder.load_file("kivy/user_screen.kv")
 
 class UserScreen(MDScreen):
 
     vote_type = StringProperty()
-    #vote_type = "calendar"
     def on_pre_enter(self):
         self.current_user = App.get_running_app().current_user
         if not self.current_user or self.current_user.get('role') != 'user':
@@ -43,34 +43,39 @@ class UserScreen(MDScreen):
         postal_code = self.current_user['postal_code']
         id = self.current_user['user_id']
 
-        votes = find_votes(town, street, postal_code, id)
-        casted_votes = find_votes_cast(id)
+        if check_backend_connection():
+            votes = find_votes(id, town, street, postal_code)
+            casted_votes = find_votes_cast(id)
 
-        votes_container = self.ids.votes_container
-        votes_container.clear_widgets()
+            votes_container = self.ids.votes_container
+            votes_container.clear_widgets()
 
-        change_votes_container = self.ids.change_votes_container
-        change_votes_container.clear_widgets()
+            change_votes_container = self.ids.change_votes_container
+            change_votes_container.clear_widgets()
 
-        
-        for vote in votes:
-            card = VoteCard()
-            card.vote_data = vote
-            votes_container.add_widget(card)
+            if votes is not None:
+                for vote in votes:
+                    card = VoteCard()
+                    card.vote_data = vote
+                    votes_container.add_widget(card)
+            if casted_votes is not None:
+                for casted_vote in casted_votes:
+                    card = VoteCard()
+                    card.vote_data = casted_vote
+                    change_votes_container.add_widget(card)
 
-        for casted_vote in casted_votes:
-            card = VoteCard()
-            card.vote_data = casted_vote
-            change_votes_container.add_widget(card)
+        else:
+            show_popup('Internet', 'Brak połączenia z serwerem')
 
     def vote(self, id, vote_type, topic, description, opinion = "", polygon_location={}):
         App.get_running_app().current_vote = {'id': id, 'topic' :topic, 'description': description, 'opinion' : opinion, 'polygon_location': polygon_location}
         self.vote_type = vote_type
-        if self.vote_type == "text":
+        print(self.vote_type)
+        if self.vote_type == "tekst":
             self.manager.current = 'vote'
-        elif self.vote_type == "calendar":
+        elif self.vote_type == "kalendarz":
             self.manager.current = "calendar"
-        elif self.vote_type == "map":
+        elif self.vote_type == "mapa":
             self.manager.current = 'map'
 
 

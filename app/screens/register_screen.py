@@ -2,8 +2,8 @@ from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
-from database import save_user, check_email
-from functions import show_popup, verify_location
+from database_functions import save_user, check_email, check_backend_connection
+from functions import show_popup, verify_location, remove_prefixes
 import re
 
 
@@ -25,10 +25,15 @@ class RegisterScreen(MDScreen):
         last_name = self.ids.last_name_input.text
         email = self.ids.email_input.text
         street = self.ids.street_input.text
+        street = remove_prefixes(street)
+        street = street.lower()
+        street = street.capitalize()
         town = self.ids.town_input.text
+        town = town.lower()
+        town = town.capitalize()
         password = self.ids.password_input.text
         postal_code = self.ids.postal_code_input.text
-        title = "Register"
+        title = "Rejestracja"
         
         valid, message = self.check_fields(name, last_name, email, password, street, town, postal_code)
         if not valid:
@@ -43,28 +48,30 @@ class RegisterScreen(MDScreen):
             show_popup(title, message)
             return
         valid, message = verify_location(town, postal_code, [street])
-        #valid = True
         if not valid:
             show_popup(title, message)
             return
-        save_user(name, last_name, email, password, street, town, postal_code)
-        show_popup(title, "Registered successfully!")
-        self.manager.current = 'login'
+        if check_backend_connection():
+            save_user(name, last_name, email, password, street, town, postal_code)
+            show_popup(title, "Zarejestrowano poprawnie!")
+            self.manager.current = 'login'
+        else:
+            show_popup("Internet", "Brak połączenia z serwerem")
 
     
     def check_password(self, password):
         if len(password)<14:
-            return False, 'Password must be at least 14 characters long!'
+            return False, 'Hasło musi mieć co najmniej 14 znaków!'
         return True, ""
     
     def check_fields(self, name, last_name, email, password, street, town, postal_code):
         if not (name and last_name and email and street and town and password and postal_code):
-            return False, "All fields are required!"
+            return False, "Wypełnij wszystkie pola!"
         return True, ""
         
     def check_email(self, email):
         if not check_email(email):
-            return False, "Email is already used!"
+            return False, "Email jest zajęty!"
         return True, ""
     
     def check_email_validity(self):

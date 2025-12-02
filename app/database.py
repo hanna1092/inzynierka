@@ -39,7 +39,7 @@ def init_db():
                    start_date TEXT,
                    end_date TEXT,
                    location TEXT,
-                   polygon_location,
+                   polygon_location TEXT,
                    admin_id INTEGER
                    )
                 """)
@@ -68,12 +68,30 @@ def init_db():
                    opinion TEXT
                    )
                 """)
+    
     cursor.execute("""CREATE TABLE if not exists locations(
                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                    vote_id INTEGER,
                    town TEXT,
                    postal_code TEXT,
                    street TEXT)""")
+    
+    cursor.execute("""CREATE TABLE if not exists questions(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   vote_id INTEGER,
+                   question TEXT)""")
+    
+    cursor.execute("""CREATE TABLE if not exists responses(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   question_id INTEGER,
+                   response TEXT)""")
+    
+    cursor.execute("""CREATE TABLE if not exists form_responses(
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   user_id INTEGER,
+                   vote_id INTEGER,
+                   question_id INTEGER,
+                   response_id INTEGER)""")
     
     password = "admin"
     hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
@@ -148,10 +166,11 @@ def check_email(email):
         return False
     return True
 
-def save_create_vote(type, topic, description, start_date, end_date, location, admin_id, polygon_location):
+def save_create_vote(type, topic, description, start_date, end_date, location, admin_id, polygon_location, form):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     polygon_location_save = json.dumps(polygon_location)
+    #form_save = json.dumps(form)
     cursor.execute("""
             INSERT INTO votes (type, topic, description, start_date, end_date, location, polygon_location, admin_id)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -174,6 +193,23 @@ def save_create_vote(type, topic, description, start_date, end_date, location, a
                 INSERT INTO locations (vote_id, town, postal_code, street)
                 VALUES (?, ?, ?, NULL)
             """, (vote_id, town, postal_code))
+
+    for q in form:
+
+        question_text = q["question"]
+        responses = q["responses"]
+        cursor.execute("""
+            INSERT INTO questions (vote_id, question)
+            VALUES (?, ?)
+        """, (vote_id, question_text))
+
+        question_id = cursor.lastrowid 
+
+        for answer in responses:
+            cursor.execute("""
+                INSERT INTO responses (question_id, response)
+                VALUES (?, ?)
+            """, (question_id, answer))
     conn.commit()
     conn.close()
 
@@ -293,6 +329,38 @@ def find_votes_cast(user_id):
     conn.close()
     return results
 
+def get_vote_form(vote_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, question FROM questions
+        WHERE vote_id = ?
+    """, (vote_id,))
+    questions = cursor.fetchall()
+
+    result = []
+
+    for q_id, question_text in questions:
+
+        cursor.execute("""
+            SELECT id, response FROM responses
+            WHERE question_id = ?
+        """, (q_id,))
+        answers = cursor.fetchall()
+
+        result.append({
+            "question_id": q_id,
+            "question": question_text,
+            "responses": [
+                {"response_id": resp_id, "response": resp_text}
+                for resp_id, resp_text in answers
+            ]
+        })
+
+    conn.close()
+    return result
+
 
 def save_opinion_text(user_id, vote_id, opinion):
     conn = sqlite3.connect(DB_NAME)
@@ -343,6 +411,32 @@ def save_opinion_map(user_id, vote_id, area_index):
     conn.commit()
     conn.close()
 
+def save_form(user_id, vote_id, answers):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+
+    for question_id, response_id in answers.items():
+        cursor.execute("""
+            SELECT id FROM form_responses
+            WHERE user_id = ? AND question_id = ?
+        """, (user_id, question_id))
+        existing = cursor.fetchone()
+
+        if existing:
+            cursor.execute("""
+                UPDATE form_responses
+                SET response_id = ?
+                WHERE id = ?
+            """, (response_id, existing[0]))
+        else:
+            cursor.execute("""
+                INSERT INTO form_responses (user_id, vote_id, question_id, response_id)
+                VALUES (?, ?, ?, ?)
+            """, (user_id, vote_id, question_id, response_id))
+
+    conn.commit()
+    conn.close()
+
 def find_admins_votes(admin_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
@@ -353,6 +447,7 @@ def find_admins_votes(admin_id):
     for vote in votes:
         id, type, topic, description, start_date, end_date, location_list, polygon_location_json, admin_id = vote
         polygon_location = json.loads(polygon_location_json)
+        #form = json.loads(form_json)
         matching_votes.append({
                             "id": id,
                             "type": type,
@@ -437,3 +532,45 @@ def text_summary(vote_id):
         opinions.append(opinion)
 
     return topic, description, opinions
+
+
+def form_summary(vote_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, question FROM questions WHERE vote_id = ?
+    """, (vote_id,))
+    questions = cursor.fetchall()
+
+    summary = []
+
+    for q_id, question_text in questions:
+        cursor.execute("""
+            SELECT id, response FROM responses WHERE question_id = ?
+        """, (q_id,))
+        responses = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT response_id, COUNT(*) 
+            FROM form_responses
+            WHERE question_id = ?
+            GROUP BY response_id
+        """, (q_id,))
+        counts = dict(cursor.fetchall())
+
+
+        summary.append({
+            "question": question_text,
+            "responses": [
+                {
+                    "response": resp_text,
+                    "response_id": resp_id,
+                    "count": counts.get(resp_id, 0)
+                }
+                for resp_id, resp_text in responses
+            ]
+        })
+
+    conn.close()
+    return summary

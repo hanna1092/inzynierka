@@ -8,20 +8,27 @@ from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
 from kivymd.uix.label import MDLabel
-from database import vote_stats_info, map_summary, calendar_summary, text_summary
+from database_functions import vote_stats_info, map_summary, calendar_summary, text_summary, form_summary, generate_summary, save_summary, check_summary, check_backend_connection
 from kivy.properties import ObjectProperty, StringProperty
-
+from kivymd.uix.boxlayout import MDBoxLayout
 from kivy.uix.image import Image
 from kivy.core.image import Image as CoreImage
 
 import matplotlib.pyplot as plt
+from kivy_matplotlib import FigureCanvasKivyAgg
 import io
 import datetime
 from kivy.graphics import Color, Line, Mesh, Rectangle
 from mapview import MapView, MapMarker, MapLayer, MapMarkerPopup
 from KivyCalendar import CalendarWidget
 from kivy.properties import NumericProperty
-from llm import summarization
+from functions import show_popup
+from threading import Thread
+from kivy.clock import Clock
+from kivy.uix.modalview import ModalView
+from kivy.uix.image import Image
+import datetime
+from zoneinfo import ZoneInfo
 #from kivy_gradient import Gradient
 
 
@@ -38,96 +45,178 @@ class VoteStatsScreen(MDScreen):
         else:
             #self.ids.graph.clear_widgets()
             summary = self.ids.summary_content
+            summary_text = self.ids.summary_content_text
             summary.clear_widgets()
+            summary_text.clear_widgets()
+            self.ids.form_summary.clear_widgets()
             self.show_votes_stats()
 
     def show_votes_stats(self):
         vote_id = self.vote_data["id"]
         admin_id = self.current_user["admin_id"]
-        all_users_number, given_opinions_number = vote_stats_info(admin_id, vote_id)
-        if not all_users_number or all_users_number <= 0:
-            labels = ['No users']
-            sizes = [1] 
+        if check_backend_connection():
+            stats = vote_stats_info(admin_id, vote_id)
+            all_users_number, given_opinions_number = stats["all_users"], stats["given_opinions"]
+            if not all_users_number or all_users_number <= 0:
+                labels = ['Brak osób uprawnionych do głosowania']
+                sizes = [1] 
+            else:
+                given_opinions_number = given_opinions_number or 0
+                no_responses = max(all_users_number - given_opinions_number, 0)
+                labels = ['Procent osób, którzy odpowiedzieli', 'Procent osób którzy nie odpowiedzieli']
+                sizes = [given_opinions_number, no_responses]
+            fig, ax = plt.subplots()
+            fig.patch.set_alpha(0) 
+            ax.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
+            ax.set_facecolor('none')
+            ax.axis('off') 
+
+            canvas = FigureCanvasKivyAgg(fig) 
+            graph_box = self.ids.get('graph')
+
+            if graph_box:
+                graph_box.clear_widgets() 
+                graph_box.add_widget(canvas)  
+
         else:
-            given_opinions_number = given_opinions_number or 0
-            no_responses = max(all_users_number - given_opinions_number, 0)
-            labels = ['Responders', 'No responders']
-            sizes = [given_opinions_number, no_responses]
-        fig, ax = plt.subplots()
-        fig.patch.set_alpha(0) 
-        ax.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
-        ax.set_facecolor('none')
-        ax.axis('off') 
-
-        buf = io.BytesIO()
-        fig.savefig(buf, format='png')
-        buf.seek(0)
-
-        im = CoreImage(buf, ext='png')
-        img_widget = Image(texture=im.texture, height = "400dp")
-        graph_box = self.ids.get('graph')
-
-        if graph_box:
-            graph_box.clear_widgets()
-            graph_box.add_widget(img_widget)
-
-        print(all_users_number, given_opinions_number)
+            show_popup("Internet", "Brak połączenia z serwerem")
 
     def summary(self):
+        today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
+        end_date_str = self.vote_data['end_date']
+        end_date = datetime.datetime.strptime(end_date_str, "%Y-%m-%d").date()
+        admin_id = self.current_user["admin_id"]
         vote_id = self.vote_data["id"] 
-        summary = self.ids.summary_content
-        summary.clear_widgets()
-        if self.vote_data['type'] == "map":
-            counts, locations = map_summary(vote_id)
-            print(map_summary(vote_id))
 
-        #if not locations:
-        #    popup = Popup(title="Brak danych", content=Label(text="Brak polygonów dla tego głosowania"), size_hint=(0.6, 0.3))
-        #    popup.open()
-        #    return
-            #summary = self.ids.summary
-            #summary.clear_widgets()
-            locations_values = list(locations.values())[0]
-            locations_list = list(locations_values['points'])
-            mapview = MapStats(locations_list[0][0], locations_list[0][1])
-            heat_layer = HeatMapLayer(mapview, counts, locations)
-            max_val = max(counts.values()) if counts else 1
-            #min_val = min(counts.values()) if counts else 0
-            min_val = min(counts.values()) 
-            if min_val == max_val:
-                min_val = 0
-            #print(counts)
-            #print(min_val)
-            legend = Legend(min_value = min_val, max_value = max_val)
-            mapview.add_layer(heat_layer)
-            summary.add_widget(mapview)
-            summary.add_widget(legend)
+        if today<=end_date:
+            summary_box = self.ids.summary_content_text
+            summary_box.clear_widgets()
+            summary_box.add_widget(SummaryText(text="Podsumowanie będzie dostępne po zakończeniu głosowania"))
+            return
+        else:    
+            if check_backend_connection():
+                stats = vote_stats_info(admin_id, vote_id)
+                all_users_number, given_opinions_number = stats["all_users"], stats["given_opinions"]
+                summary = self.ids.summary_content
+                summary.clear_widgets()
+                if given_opinions_number == 0:
+                    return
+                else:
+                    if self.vote_data['type'] == "mapa":
 
-        elif self.vote_data['type'] == "calendar":
-            selected_days = calendar_summary(vote_id)
-            calendar_widget = Calendar(selected_days = selected_days, year = 2025, month = 10)
-            max_val = max(selected_days.values()) if selected_days else 1
-            min_val = min(selected_days.values()) if selected_days else 0
-            
-            legend = Legend(min_value = min_val, max_value = max_val)
-            summary.clear_widgets()
-            summary.add_widget(calendar_widget)
-            summary.add_widget(legend)
-            #print(calendar_summary(vote_id))
+                        data = map_summary(vote_id)
+                        counts = data['counts']
+                        locations = data['locations']
 
-        elif self.vote_data['type'] == "text":
+                        locations_values = list(locations.values())[0]
+                        locations_list = list(locations_values['points'])
+                        mapview = MapStats(locations_list[0][0], locations_list[0][1])
+                        heat_layer = HeatMapLayer(mapview, counts, locations)
+                        max_val = max(counts.values()) if counts else 1
+                        min_val = min(counts.values()) 
+                        if min_val == max_val:
+                            min_val = 0
+                        zoom_buttons = ZoomButtons(mapview)
+                        legend = Legend(min_value = min_val, max_value = max_val)
+                        mapview.add_layer(heat_layer)
+                        summary.add_widget(mapview)
+                        summary.add_widget(zoom_buttons)
+                        summary.add_widget(legend)
 
-            topic, description, opinions = text_summary(vote_id)
-            print(topic, description, opinions)
-            text = summarization(topic, description, opinions)
-            summary_text = SummaryText(text = text)
-            summary.clear_widgets()
-            summary.add_widget(summary_text)
+
+                    elif self.vote_data['type'] == "kalendarz":
+
+                        selected_days = calendar_summary(vote_id)
+                        selected_days = {datetime.datetime.strptime(k, "%Y-%m-%d").date(): v 
+                        for k, v in selected_days.items()}
+                        calendar_widget = Calendar(selected_days = selected_days, year = 2025, month = 10)
+                        max_val = max(selected_days.values()) if selected_days else 1
+                        min_val = min(selected_days.values()) if selected_days else 0
+                        legend = Legend(min_value = min_val, max_value = max_val)
+                        summary.clear_widgets()
+                        summary.add_widget(calendar_widget)
+                        summary.add_widget(legend)
+
+
+
+                    summary={}
+                    summary = form_summary(vote_id)
+                    self.ids.form_summary.clear_widgets()
+
+                    for item in summary:
+                        question = item['question']
+                        labels = [r["response"] for r in item["responses"]]
+                        counts = [r["count"] for r in item["responses"]]
+                        fig, ax = plt.subplots()
+                        ax.bar(labels, counts)
+                        ax.set_title(question)
+                        ax.set_xlabel("Responses")
+                        ax.set_ylabel('Counts')
+
+                        canvas = FigureCanvasKivyAgg(fig) 
+                        canvas.size_hint_y = None
+                        canvas.height = 500
+                        graph_box = self.ids.get('form_summary')
+
+                        if graph_box:
+                            graph_box.add_widget(canvas)
+
+                    self.loading = LoadingPopup() 
+                    self.loading.open()
+
+                    Thread(target=self._generate_text_summary).start()
+
+            else:
+                show_popup("Internet", "Brak połączenia z serwerem")
+
+                
+    def _generate_text_summary(self):
+        vote_id = self.vote_data["id"]
+        #vote_opinions = text_summary(vote_id)
+        exists = check_summary(vote_id)
+        if exists['exists']:
+            text = exists['summary']
+        else:
+            vote_opinions = text_summary(vote_id)
+            if not any(op.strip() for op in vote_opinions['opinions']):
+                text = "Nie oddano żadnych opinii"
+            else:
+                summary_text = generate_summary(
+                    vote_opinions['topic'],
+                    vote_opinions['description'],
+                    vote_opinions['opinions']
+                )
+                text = summary_text['response']
+            save_summary(vote_id, text)
+
+        Clock.schedule_once(lambda dt: self._summary_finished(text))
+
+    def _summary_finished(self, text):
+        self.loading.dismiss()
+
+        summary_box = self.ids.summary_content_text
+        summary_box.clear_widgets()
+        summary_box.add_widget(SummaryText(text=text))
+
+    def show_opinions(self):
+        vote_id = self.vote_data["id"]
+        vote_opinions = text_summary(vote_id)
+        App.get_running_app().current_vote_stats["opinions"] = vote_opinions['opinions']
+        self.manager.current = "opinions"
+
 
     def back(self):
         self.manager.current = 'admin'
 
-
+class LoadingPopup(ModalView):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.background = ""
+        self.size_hint = (0.3, 0.3)
+        self.auto_dismiss = False
+        self.add_widget(
+            Image(source="llama-balloon.gif", anim_delay=0.05)
+        )
 
 class HeatMapLayer(MapLayer):
     def __init__(self, mapview, counts, locations, **kwargs):
@@ -187,11 +276,22 @@ class MapStats(MapView):
         #locations_list = list(locations_values['points'])
         self.lat = lat
         self.lon = lon 
-        print(self.lon, self.lat)
+        #print(self.lon, self.lat)
         self.center_on(self.lat, self.lon)
         #print(lon, lat)
 
+class ZoomButtons(MDBoxLayout):
+    def __init__(self, mapview, **kwargs):
+        super().__init__(**kwargs)
+        self.mapview = mapview
+    def zoom_in(self):
+        if self.mapview.zoom < 20:  
+            self.mapview.zoom += 1
 
+    def zoom_out(self):
+        if self.mapview.zoom > 1:  
+            self.mapview.zoom -= 1
+            
 class Calendar(CalendarWidget):
     def __init__(self, selected_days, year, month, **kwargs):
         super().__init__(**kwargs)

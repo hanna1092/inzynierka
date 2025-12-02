@@ -20,7 +20,7 @@
         halign: "center"
 
     MDLabel:
-        text: "From: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  To: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
+        text: "Od: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  Do: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
         theme_text_color: "Secondary"
         size_hint_y: None
         adaptive_height: True
@@ -34,7 +34,7 @@
         pos_hint: {"center_x": 0.5}
         
         MDRaisedButton:
-            text: "Vote"
+            text: "Głosuj"
             theme_text_color: "Custom"
             text_color: app.color
             md_bg_color: app.background_color
@@ -55,7 +55,7 @@
             pos_hint: {"top": 1}
 
             MDLabel:
-                text: "Avaliable Votes"
+                text: "Dostępne głosowania"
                 theme_text_color: "Primary"
                 size_hint_y: None
 
@@ -66,7 +66,7 @@
                 spacing: "20dp"
             
             MDLabel:
-                text: "No votes avaliable"
+                text: "Brak dostępnych głosowań"
                 halign: "center"
                 theme_text_color: "Primary"
                 size_hint_y: None
@@ -74,8 +74,12 @@
                 opacity: 1 if not votes_container.children else 0
                 disabled: True
 
+            MDSeparator:
+                height: "1dp"
+                color: 0.7,0.7,0.7,1 
+
             MDLabel:
-                text: "Change Votes"
+                text: "Zmień głos"
                 theme_text_color: "Primary"
                 size_hint_y: None
 
@@ -86,7 +90,7 @@
                 spacing: "20dp"
 
             MDLabel:
-                text: "No votes to change"
+                text: "Brak głosowań do zmiany"
                 halign: "center"
                 theme_text_color: "Primary"
                 size_hint_y: None
@@ -94,6 +98,11 @@
                 opacity: 1 if not change_votes_container.children else 0
                 disabled: True
 
+            MDSeparator:
+                height: "1dp"
+                color: 0.7,0.7,0.7,1 
+
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
+                size_hint_x:1
                 on_release: root.back()

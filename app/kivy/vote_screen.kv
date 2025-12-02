@@ -27,10 +27,17 @@
                 size_hint_y: None
                 height: self.texture_size[1]
 
+            MDBoxLayout:
+                id: form_container
+                orientation: "vertical"
+                adaptive_height: True
+                spacing: "10dp"
+                padding: "10dp"
+
 
             MDTextField:
                 id: opinion_input
-                hint_text: 'Your opinion'
+                hint_text: 'Twoja opinia'
                 text: root.current_vote['opinion'] if 'opinion' in root.current_vote else ''
                 multiline: True
                 size_hint_x: 1
@@ -38,11 +45,12 @@
 
 
             MDRaisedButton:
-                text: 'Vote'
+                text: 'Zagłosuj'
                 size_hint_x: 1
                 on_release: root.vote()
 
 
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
+                size_hint_x:1
                 on_release: root.back()

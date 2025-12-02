@@ -9,7 +9,7 @@
         id: street_field
         size_hint_y: None
         height: dp(48)
-        hint_text: "Street"
+        hint_text: "Ulica"
         mode: "rectangle"
         icon_right: "road-variant"
 
@@ -19,7 +19,7 @@
         icon_color: app.color
         size_hint_y: None
         height: dp(48)
-        on_release: app.root.get_screen("create").remove_street(root)
+        on_release: app.root.get_screen("create").remove_row(root)
 
 
 <TownBox>:
@@ -42,7 +42,7 @@
             id: town_field
             size_hint_y: None
             height: dp(48)
-            hint_text: 'Town'
+            hint_text: 'Miejscowość'
             mode: "rectangle"
             icon_right: "city"
 
@@ -58,7 +58,7 @@
         id: postal_code_field
         size_hint_y: None
         height: dp(48)
-        hint_text: 'Postal Code (XX-XXX)'
+        hint_text: 'Kod pocztowy (XX-XXX)'
         on_text: root.check_postal_code()
         mode: "rectangle"
         icon_right: "map-marker"
@@ -73,7 +73,7 @@
 
     MDRectangleFlatIconButton:
         icon: "plus"
-        text: "Add Street"
+        text: "Dodaj ulicę"
         theme_text_color: "Custom"
         text_color: app.color
         icon_color: app.color
@@ -88,24 +88,134 @@
     spacing: dp(10)
     size_hint_y: None
     height: self.minimum_height
+    
     MapView:
         id: mapview
-        lat: 52.2297
-        lon: 21.0122
-        zoom: 20
+        lat: 52.399424
+        lon: 14.349828
+        zoom: 6
         size_hint_y: None
-        height: 400  
+        height: 600  
         on_touch_down: root.on_map_touch(self, args[1])
 
-    MDRaisedButton:
-        id: save_polygon
-        text: "Save Polygon"
-        on_release: root.save_polygon()
+    MDGridLayout:
+        id: button_grid
+        cols: 2
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(10)
+        padding: [0, 0, 0, dp(10)]
 
-    MDRaisedButton:
-        id: delete_polygon
-        text: "Delete Polygon"
-        on_release: root.delete_polygon()
+        MDBoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: 5 
+
+            MDIconButton:
+                icon: "plus"
+                size_hint_y: None
+                height: dp(48)
+                theme_icon_color: "Custom"
+                icon_color: 1,1,1,1
+                md_bg_color: 0,0,0,0.5
+                on_release: root.zoom_in()
+
+            MDIconButton:
+                icon: "minus"
+                size_hint_y: None
+                height: dp(48)
+                theme_icon_color: "Custom"
+                icon_color: 1,1,1,1
+                md_bg_color: 0,0,0,0.5
+                on_release: root.zoom_out()
+
+        BoxLayout:
+
+        MDRaisedButton:
+            id: save_polygon
+            text: "Zapisz obszar"
+            size_hint_x: 1
+            on_release: root.save_polygon()
+
+        MDRaisedButton:
+            id: delete_polygon
+            text: "Usuń obszar"
+            size_hint_x: 1
+            on_release: root.delete_polygon()
+
+<ResponseRow>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: dp(48)
+
+    response_field: response_field
+
+    MDTextField:
+        id: response_field
+        size_hint_y: None
+        height: dp(48)
+        hint_text: "Odpowiedź"
+        mode: "rectangle"
+        
+
+    MDIconButton:
+        icon: "trash-can"
+        theme_icon_color: "Custom"
+        icon_color: app.color
+        size_hint_y: None
+        height: dp(48)
+        on_release: app.root.get_screen("create").remove_row(root)
+
+
+<QuestionBox>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: dp(10)
+
+    question_field: question_field
+    response_container: response_container
+    parent_screen: None
+
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(48)
+        spacing: dp(10)
+
+        MDTextField:
+            id: question_field
+            size_hint_y: None
+            height: dp(48)
+            hint_text: 'Pytanie'
+            mode: "rectangle"
+
+        MDIconButton:
+            icon: "trash-can"
+            theme_icon_color: "Custom"
+            icon_color: app.color
+            size_hint_y: None
+            height: dp(48)
+            on_release: root.parent_screen.remove_question(root)
+
+    BoxLayout:
+        id: response_container
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(10)
+
+    MDRectangleFlatIconButton:
+        icon: "plus"
+        text: "Dodaj odpowiedź"
+        theme_text_color: "Custom"
+        text_color: app.color
+        icon_color: app.color
+        md_bg_color: app.background_color
+        size_hint_y: None
+        size_hint_x: 1
+        height: dp(48)
+        on_release: root.parent_screen.add_response_field(root)
 
 <CreateVoteScreen>:
     name: 'create'
@@ -126,7 +236,7 @@
                 size_hint_y: None
                 height: dp(100)
                 multiline: True
-                hint_text: 'Topic'
+                hint_text: 'Temat'
                 icon_right: "comment"
                 mode: "rectangle"
 
@@ -135,7 +245,7 @@
                 size_hint_y: None
                 height: dp(100)
                 multiline: True
-                hint_text: 'Description'
+                hint_text: 'Opis'
                 icon_right: "comment"
                 mode: "rectangle"
 
@@ -143,15 +253,10 @@
                 id: field
                 size_hint_y: None
                 height: dp(48)
-                hint_text: "Choose start and end date"
+                hint_text: "Wybierz datę początkową i końcową"
                 icon_right: "calendar"
                 mode: "rectangle"
                 on_focus: if self.focus: root.show_date_picker()
-
-            MDRaisedButton:
-                id: type
-                text: "Choose vote type"
-                on_release: root.menu_open()
 
             MDBoxLayout:
                 id: location_container
@@ -162,7 +267,7 @@
 
             MDRectangleFlatIconButton:
                 icon: "plus"
-                text: "Add Town"
+                text: "Dodaj miejscowość"
                 theme_text_color: "Custom"
                 text_color: app.color
                 icon_color: app.color
@@ -170,17 +275,46 @@
                 size_hint_y: None
                 size_hint_x: 1
                 height: dp(48)
-                on_release: root.add_location_field("Town")
+                on_release: root.add_location_field()
+                
+
+            MDRaisedButton:
+                id: type
+                text: "Wybierz typ głosowania"
+                on_release: root.menu_open()
+                size_hint_x: 1
+
+
+
+            MDBoxLayout:
+                id: form_container
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+            
+            MDRaisedButton:
+                id: add_form
+                text: 'Dodaj pytanie'
+                size_hint_y: None
+                height: dp(48)
+                on_release: root.add_question_field()
+                size_hint_x: 1
+
+
 
             MDRaisedButton:
                 id: create_vote
-                text: 'Create Vote'
+                text: 'Utwórz głosowanie'
                 size_hint_y: None
+                size_hint_x: 1
                 height: dp(48)
                 on_release: root.create()
+                
 
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
                 size_hint_y: None
+                size_hint_x: 1
                 height: dp(48)
                 on_release: root.back()

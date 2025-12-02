@@ -1,9 +1,32 @@
 <MapStats>
     id: mapview
-    zoom: 15
+    zoom: 10
     size_hint_y: None
-    height: 400 
-     
+    height: 600      
+
+<ZoomButtons>
+    orientation: "horizontal"
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: 5 
+
+    MDIconButton:
+        icon: "plus"
+        size_hint_y: None
+        height: dp(48)
+        theme_icon_color: "Custom"
+        icon_color: 1,1,1,1
+        md_bg_color: 0,0,0,0.5
+        on_release: root.zoom_in()
+
+    MDIconButton:
+        icon: "minus"
+        size_hint_y: None
+        height: dp(48)
+        theme_icon_color: "Custom"
+        icon_color: 1,1,1,1
+        md_bg_color: 0,0,0,0.5
+        on_release: root.zoom_out()
 
 <Calendar>
     id: calendar
@@ -34,7 +57,7 @@
 
     Label:
         id: title_label
-        text: "Legend"
+        text: "Legenda"
         size_hint_y: None
         height: dp(20)
         halign: "center"
@@ -73,6 +96,11 @@
 
 <SummaryText>
     text: root.text
+    text_size: self.width, None
+    size_hint_y: None
+    height: self.texture_size[1]
+
+
 <VoteStatsScreen>:
     name: 'stats'
     ScrollView:
@@ -112,8 +140,9 @@
                 spacing: "12dp"
 
                 MDRaisedButton:
-                    text: 'Summary'
+                    text: 'Podsumowanie'
                     size_hint_y: None
+                    size_hint_x:1
                     height: "40dp"
                     on_release: root.summary()
 
@@ -122,6 +151,29 @@
                     orientation: 'vertical'
                     size_hint_y: None
                     height: self.minimum_height
+                
+
+                MDBoxLayout:
+                    id: form_summary
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    size_hint_x: 1
+                    pos_hint: {"center_x": 0.5}
+                    padding: "24dp"
+                    spacing: "20dp"
+
+                MDBoxLayout:
+                    id: summary_content_text
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                MDRaisedButton:
+                    text: 'Przeczytaj wszystkie opinie'
+                    size_hint_x: 1
+                    on_release: root.show_opinions()
+
 
             MDSeparator:
                 height: "1dp"
@@ -137,5 +189,6 @@
                 pos_hint: {"center_x": 0.5}
         
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
+                size_hint_x: 1
                 on_release: root.back()

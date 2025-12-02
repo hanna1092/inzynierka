@@ -21,7 +21,7 @@
         halign: "center"
 
     MDLabel:
-        text: "From: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  To: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
+        text: "Od: " + (root.vote_data['start_date'] if 'start_date' in root.vote_data else '') + "  Do: " + (root.vote_data['end_date'] if 'end_date' in root.vote_data else '')
         theme_text_color: "Secondary"
         size_hint_y: None
         adaptive_height: True
@@ -36,13 +36,13 @@
         pos_hint: {"center_x": 0.5}
         MDRectangleFlatIconButton:
             icon: "plus"
-            text: "See More"
+            text: "Więcej"
             theme_text_color: "Custom"
             text_color: app.color
             icon_color: app.color
             md_bg_color: app.background_color
             size_hint: 1, 1
-            on_release: app.root.get_screen('admin').show_stats(root.vote_data['id'], root.vote_data['topic'], root.vote_data['description'], root.vote_data['type'])
+            on_release: app.root.get_screen('admin').show_stats(root.vote_data['id'], root.vote_data['topic'], root.vote_data['description'], root.vote_data['type'], root.vote_data['end_date'])
 
 
 <AdminScreen>:
@@ -64,7 +64,7 @@
                 spacing: "20dp"
 
             MDLabel:
-                text: "No votes have been created yet"
+                text: "Brak utworzonych głosowań"
                 halign: "center"
                 theme_text_color: "Primary"
                 size_hint_y: None
@@ -72,11 +72,16 @@
                 opacity: 1 if not votes_container.children else 0
                 disabled: True
 
+            MDSeparator:
+                height: "1dp"
+                color: 0.7,0.7,0.7,1 
+
             MDRaisedButton:
-                text: 'Create Vote'
+                text: 'Utwórz głosowanie'
                 on_release: root.create_vote()
                 size_hint_x: 1
         
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
                 on_release: root.back()
+                size_hint_x: 1

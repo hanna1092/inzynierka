@@ -13,14 +13,14 @@
             pos_hint: {"top": 1}
 
             MDLabel:
-                text: "Register"
+                text: "Rejestracja"
                 halign: "center"
                 theme_text_color: "Custom"
                 text_color: app.color
 
             MDTextField:
                 id: name_input
-                hint_text: "First Name"
+                hint_text: "Imię"
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
                 mode: "rectangle"
@@ -28,7 +28,7 @@
 
             MDTextField:
                 id: last_name_input
-                hint_text: "Last Name"
+                hint_text: "Nazwisko"
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
                 mode: "rectangle"
@@ -46,7 +46,7 @@
 
             MDTextField:
                 id: town_input
-                hint_text: "Town"
+                hint_text: "Miejscowość"
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
                 mode: "rectangle"
@@ -54,7 +54,7 @@
 
             MDTextField:
                 id: postal_code_input
-                hint_text: "Postal Code (XX-XXX)"
+                hint_text: "Kod pocztowy (XX-XXX)"
                 on_text: root.check_postal_code()
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
@@ -63,7 +63,7 @@
 
             MDTextField:
                 id: street_input
-                hint_text: "Street"
+                hint_text: "Ulica"
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
                 mode: "rectangle"
@@ -71,7 +71,7 @@
 
             MDTextField:
                 id: password_input
-                hint_text: "Password"
+                hint_text: "Hasło"
                 password: True
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
@@ -80,7 +80,7 @@
 
             MDRaisedButton:
                 id: register_button
-                text: "Register"
+                text: "Zarejestruj"
                 on_release: root.register()
                 disabled: True
                 size_hint_x: 1
@@ -88,7 +88,7 @@
 
             MDRaisedButton:
                 id: back_button
-                text: "Back"
+                text: "Powrót"
                 on_release: root.back()
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}

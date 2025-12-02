@@ -7,7 +7,7 @@
         size: 150, 50
         padding: 5
         Button:
-            text: "Select area"
+            text: "Wybierz"
             size_hint_y: None
             height: 40
             on_release: root.select_area()
@@ -44,17 +44,57 @@
 
             MapView:
                 id: mapview
-                zoom: 15
+                zoom: 10
                 size_hint_y: None
-                height: 400  
+                height: 600  
+
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 5 
+
+                MDIconButton:
+                    icon: "plus"
+                    size_hint_y: None
+                    height: dp(48)
+                    theme_icon_color: "Custom"
+                    icon_color: 1,1,1,1
+                    md_bg_color: 0,0,0,0.5
+                    on_release: root.zoom_in()
+
+                MDIconButton:
+                    icon: "minus"
+                    size_hint_y: None
+                    height: dp(48)
+                    theme_icon_color: "Custom"
+                    icon_color: 1,1,1,1
+                    md_bg_color: 0,0,0,0.5
+                    on_release: root.zoom_out()
+
+            MDBoxLayout:
+                id: form_container
+                orientation: "vertical"
+                adaptive_height: True
+                spacing: "10dp"
+                padding: "10dp"
+
+            MDTextField:
+                id: comment
+                hint_text: 'Komentarz'
+                text: root.current_vote['comment'] if 'comment' in root.current_vote else ''
+                multiline: True
+                size_hint_x: 1
+                mode: "rectangle"
                 
 
             MDRaisedButton:
-                text: 'Vote'
+                text: 'Zagłosuj'
                 size_hint_x: 1
                 on_release: root.vote()
 
 
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
+                size_hint_x:1
                 on_release: root.back()

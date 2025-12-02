@@ -1,0 +1,34 @@
+<OpinionText>
+    text: root.text
+    text_size: self.width, None
+    size_hint_y: None
+    height: self.texture_size[1]
+
+<Separator>
+    height: "1dp"
+    color: 0.7,0.7,0.7,1 
+
+<OpinionsScreen>:
+    name: 'opinions'
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            padding: "24dp"
+            spacing: "20dp"
+    
+            MDBoxLayout:
+                id: opinion
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: "12dp"
+                spacing: "12dp"
+
+        
+            MDRaisedButton:
+                text: 'Powrót'
+                size_hint_x: 1
+                on_release: root.back()

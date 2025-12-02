@@ -9,8 +9,9 @@ from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from kivymd.uix.card import MDCard
 from kivy.properties import ObjectProperty
-from database import find_admins_votes
+from database_functions import find_admins_votes, check_backend_connection
 from kivy.core.window import Window
+from functions import show_popup
 
 
 Builder.load_file("kivy/admin_screen.kv")
@@ -41,24 +42,26 @@ class AdminScreen(MDScreen):
         self.manager.current = 'create'
 
     def show_votes(self):
-        id = self.current_user["admin_id"]
-        print(id)
-        votes = find_admins_votes(id)
+        if check_backend_connection():
+            id = self.current_user["admin_id"]
+            print(id)
+            votes = find_admins_votes(id)
 
-        votes_container = self.ids.votes_container
-        votes_container.clear_widgets()
+            votes_container = self.ids.votes_container
+            votes_container.clear_widgets()
         
-        for vote in votes:
-            card = VoteStatsCard()
-            card.vote_data = vote
-            votes_container.add_widget(card)
+            for vote in votes:
+                card = VoteStatsCard()
+                card.vote_data = vote
+                votes_container.add_widget(card)
+        else:
+            show_popup('Serwer', 'Brak połączenia z serwerem')
 
-    def show_stats(self, id, topic, description, type):
-        App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description, 'type': type}
+
+    def show_stats(self, id, topic, description, type, end_date):
+        App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description, 'type': type, 'end_date': end_date}
         self.manager.current = 'stats'
         
-    
-
     def back(self):
         self.manager.current = 'login'
 

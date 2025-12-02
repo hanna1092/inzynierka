@@ -32,17 +32,33 @@
                 id: opinion_input
                 size_hint_y: None
                 height: dp(48)
-                hint_text: "Choose start and end date"
+                hint_text: "Wybierz datę początkową i końcową"
                 icon_right: "calendar"
                 mode: "rectangle"
                 on_focus: if self.focus: root.show_date_picker()
 
+            MDBoxLayout:
+                id: form_container
+                orientation: "vertical"
+                adaptive_height: True
+                spacing: "10dp"
+                padding: "10dp"
+
+            MDTextField:
+                id: comment
+                hint_text: 'Komentarz'
+                text: root.current_vote['comment'] if 'comment' in root.current_vote else ''
+                multiline: True
+                size_hint_x: 1
+                mode: "rectangle"
+
             MDRaisedButton:
-                text: 'Vote'
+                text: 'Zagłosuj'
                 size_hint_x: 1
                 on_release: root.vote()
 
 
             MDRaisedButton:
-                text: 'Back'
+                text: 'Powrót'
+                size_hint_x:1
                 on_release: root.back()

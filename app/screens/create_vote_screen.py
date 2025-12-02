@@ -5,8 +5,8 @@ from kivymd.uix.pickers import MDDatePicker
 from kivymd.uix.textfield import MDTextField
 from kivy.uix.boxlayout import BoxLayout
 from kivymd.uix.boxlayout import MDBoxLayout
-from database import save_create_vote
-from functions import show_popup, verify_location
+from database_functions import save_create_vote, check_backend_connection
+from functions import show_popup, verify_location, remove_prefixes
 import datetime
 from zoneinfo import ZoneInfo
 from kivy.properties import ObjectProperty, StringProperty
@@ -34,17 +34,34 @@ class CreateVoteScreen(Screen):
         self.current_user = App.get_running_app().current_user
         if not self.current_user or self.current_user.get('role') != 'admin':
             self.manager.current = 'start'
+            return
 
+    
         self.ids.topic.text = ""
         self.ids.field.text = ""
-        self.ids.description.text=""
+        self.ids.description.text = ""
+
         self.start_date = ""
         self.end_date = ""
+        self.topic = ""
+        self.description = ""
+        self.vote_type = ""
+
+        self.ids.create_vote.disabled = True
+
+        self.ids.type.text = "Wybierz typ głosowania"
 
         self.ids.location_container.clear_widgets()
         self.ids.location_container.height = 0
 
-        self.ids.create_vote.disabled = True
+        self.ids.form_container.clear_widgets()
+        self.ids.form_container.height = 0
+
+        if self.map_widget:
+            self.ids.scroller_box.remove_widget(self.map_widget)
+            self.map_widget = None
+
+        self.polygon_location = None
 
     def on_enter(self, *args):
         self.ids.main_scroll.scroll_y = 1
@@ -53,7 +70,7 @@ class CreateVoteScreen(Screen):
         admin_id = self.current_user['admin_id']
         self.topic = self.ids.topic.text.strip()
         self.description = self.ids.description.text.strip()
-        title = 'Create Vote'
+        title = 'Tworzenie głosowania'
         if self.map_widget:
             self.polygon_location = {
                 i: {'points': data['points']}
@@ -65,17 +82,38 @@ class CreateVoteScreen(Screen):
         final_locations = []
         for town_box in self.ids.location_container.children:
             town_name = town_box.town_field.text.strip()
+            town_name = town_name.lower()
+            town_name = town_name.capitalize()
             postal_code = town_box.postal_code_field.text.strip()
             if not town_name:
                 continue
 
             streets = [sf.street_field.text.strip() for sf in town_box.street_container.children if hasattr(sf, "street_field") and sf.street_field.text.strip()]
-
+            new_streets = []
+            for street in streets:
+                street = remove_prefixes(street)
+                street = street.lower()
+                street = street.capitalize()
+                new_streets.append(street)
             final_locations.append({
                 "town": town_name,
                 "postal_code": postal_code,
-                "streets": streets if streets else None
+                "streets": new_streets if new_streets else None
             })
+
+        form = []
+        for question_box in self.ids.form_container.children:
+            question = question_box.question_field.text.strip()
+            if not town_name:
+                continue
+
+            responses = [rf.response_field.text.strip() for rf in question_box.response_container.children if hasattr(rf, "response_field") and rf.response_field.text.strip()]
+            responses.reverse()
+            form.append({
+                "question": question,
+                "responses": responses
+            })
+        form.reverse()
 
         valid, message = self.check_fields(self.topic, self.start_date, self.end_date, final_locations, self.description)
         if not valid:
@@ -95,17 +133,19 @@ class CreateVoteScreen(Screen):
             streets = loc["streets"] or []
 
             valid, message = verify_location(town, postal)
-            #valid = True
             if not valid:
                 return show_popup(title, message)
 
             valid, message = verify_location(town, postal, streets)
-            #valid = True
             if not valid:
                 return show_popup(title, message)
-
-        save_create_vote(self.vote_type, self.topic, self.description, self.start_date, self.end_date, final_locations, admin_id, self.polygon_location)
-        show_popup("Create Vote", "Vote created successfully!")
+        self.start_date  = self.start_date.isoformat()
+        self.end_date  = self.end_date.isoformat()
+        if check_backend_connection:
+            save_create_vote(self.vote_type, self.topic, self.description, self.start_date, self.end_date, final_locations, admin_id, self.polygon_location, form)
+            show_popup("title", "Głosowanie utworzone prawidłowo!")
+        else:
+            show_popup("Internet", "Brak połączenia z serwerem")
 
     def show_date_picker(self):
         date_picker = MDDatePicker(mode="range")
@@ -119,7 +159,7 @@ class CreateVoteScreen(Screen):
             self.ids.field.text = f"{self.start_date} – {self.end_date}"
 
     def menu_open(self):
-        vote_types = ["text", "calendar", "map"]
+        vote_types = ["tekst", "kalendarz", "mapa"]
         menu_items = [{"text": item, "on_release": lambda x=item: self.menu_callback(x),}
                       for item in vote_types]
         
@@ -133,7 +173,7 @@ class CreateVoteScreen(Screen):
         self.vote_type = item
         self.menu.dismiss()
 
-        if item == "map":
+        if item == "mapa":
             if not self.map_widget:
                 self.map_widget = MapWidget()
                 self.ids.scroller_box.add_widget(self.map_widget, index=4)  
@@ -142,39 +182,55 @@ class CreateVoteScreen(Screen):
                 self.ids.scroller_box.remove_widget(self.map_widget)
                 self.map_widget = None
 
-    def add_location_field(self, type):
-        if type == "Town":
-            town_box = TownBox(parent_screen=self)
-            self.ids.location_container.add_widget(town_box)
+    def add_location_field(self):
+        town_box = TownBox(parent_screen=self)
+        self.ids.location_container.add_widget(town_box)
 
     def add_street_field(self, town_box):
         street_row = StreetRow()
         town_box.street_container.add_widget(street_row)
 
+    def add_question_field(self):
+        question_box = QuestionBox(parent_screen = self)
+        self.ids.form_container.add_widget(question_box)
+
+    def add_response_field(self, question_box):
+        response_row = ResponseRow()
+        question_box.response_container.add_widget(response_row)
+
     def check_fields(self, topic, start_date, end_date, final_locations, description):
         if not (topic and description and start_date and end_date):
-            return False, "All fields are required!"
+            return False, "Wypełnij wszystkie pola!"
         if not final_locations:
-            return False, "Add at least one town"
+            return False, "Dodaj co najmniej jedną miejscowość!"
+        if not self.vote_type:
+            return False, "Wybierz typ głosowania!"
+        if self.vote_type == "map":
+            if not self.map_widget or not self.map_widget.polygons_dict:
+                return False, "Dodaj co najmniej jeden oobszar!"
         return True, ""
 
     def check_start_date(self, start_date):
         today = datetime.datetime.now(ZoneInfo("Europe/Warsaw")).date()
         if start_date < today:
-            return False, "Start date cannot be in the past!"
+            return False, "Data początkowa nie może być w przeszłości!"
         return True, ""
 
     def check_end_date(self, start_date, end_date):
         if end_date < start_date:
-            return False, "End date cannot be earlier than start date!"
+            return False, "Data końcowa nie może być wcześniej niż data początkowa!"
         return True, ""
     
     def remove_town(self, town_box):
         self.ids.location_container.remove_widget(town_box)
 
-    def remove_street(self, street_row):
-        parent = street_row.parent
-        parent.remove_widget(street_row)
+    def remove_row(self, row):
+        parent = row.parent
+        parent.remove_widget(row)
+
+    def remove_question(self, question_field):
+        self.ids.form_container.remove_widget(question_field)
+
 
     def back(self):
         self.manager.current = 'admin'
@@ -201,6 +257,14 @@ class TownBox(BoxLayout):
 
 
 class StreetRow(BoxLayout):
+    pass
+
+class QuestionBox(BoxLayout):
+    question_field = ObjectProperty(None)
+    response_container = ObjectProperty(None)
+    parent_screen = ObjectProperty(None)
+
+class ResponseRow(BoxLayout):
     pass
 
 class MapWidget(MDBoxLayout):
@@ -262,5 +326,13 @@ class MapWidget(MDBoxLayout):
         self.current_polygon = PolygonLayer([], self.ids.mapview)
         self.ids.mapview.add_layer(self.current_polygon)
         self.current_markers = []
+
+    def zoom_in(self):
+        if self.ids.mapview.zoom < 20:  
+            self.ids.mapview.zoom += 1
+
+    def zoom_out(self):
+        if self.ids.mapview.zoom > 1:  
+            self.ids.mapview.zoom -= 1
 
 
