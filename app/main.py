@@ -25,7 +25,7 @@ class App(MDApp):
         self.theme_cls.theme_style = "Light" 
         self.theme_cls.primary_palette = "Purple"
         self.theme_cls.accent_palette = "Amber"
-        self.color = "#800080"
+        self.color = "#870087"
         self.background_color ="#F1D9F1"
         
     def build(self):

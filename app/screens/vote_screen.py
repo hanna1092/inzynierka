@@ -41,6 +41,8 @@ class VoteScreen(MDScreen):
         if check_backend_connection():
             save_opinion_text(user_id, vote_id, opinion)
             save_form(user_id, vote_id, self.selected_answers)
+            show_popup("Opinia", "Zapisano opinię")
+            self.back()
         else:
             show_popup("Internet", "Brak połączenia z serwerem")
         

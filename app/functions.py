@@ -10,7 +10,7 @@ WFS_URL = "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdres
 
 def remove_prefixes(s):
     s = s.strip() 
-    return re.sub(r"^ul\.?|ulica|al\.?|aleja|pl\.?|plac\s*", '', s, flags=re.I)
+    return re.sub(r"^ul\.?|^al\.?|^pl\.?|\s*", '', s, flags=re.I)
 
 
 def verify_location(town, postal_code, streets = None):

@@ -13,7 +13,7 @@
         theme_text_color: "Custom"
         text_color:"white"
         md_bg_color: app.color
-        font_size: "16sp"
+        font_size: "20sp"
         size_hint_y: None
         adaptive_height: True
         text_size: self.width, None 
@@ -26,11 +26,12 @@
         adaptive_height: True
         text_size: self.width, None
         halign: "center"
+        font_size: "20sp"
 
     MDCard:
         size_hint_y: None
         size_hint_x: 0.5
-        height: dp(30) 
+        height: dp(50) 
         pos_hint: {"center_x": 0.5}
         
         MDRaisedButton:
@@ -85,7 +86,7 @@
 
             MDGridLayout:
                 id: change_votes_container
-                cols: 1 if Window.width < 600 else 2
+                cols: 1
                 adaptive_height: True
                 spacing: "20dp"
 

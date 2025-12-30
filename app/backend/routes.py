@@ -293,11 +293,11 @@ def save_opinion_text():
     entry = OpinionsText.query.filter_by(user_id=user_id, vote_id=vote_id).first()
 
     if entry:
-        entry.opinion = opinion
-    else:
-        entry = OpinionsText(user_id=user_id, vote_id=vote_id, opinion=opinion)
-        db.session.add(entry)
+        db.session.delete(entry)
+    
+    entry = OpinionsText(user_id=user_id, vote_id=vote_id, opinion=opinion)
 
+    db.session.add(entry)
     db.session.commit()
 
     return "", 200
@@ -314,15 +314,13 @@ def save_opinion_calendar():
     entry = OpinionsCalendar.query.filter_by(user_id=user_id, vote_id=vote_id).first()
 
     if entry:
-        entry.start_date = start_date
-        entry.end_date = end_date
-    else:
-        entry = OpinionsCalendar(
-            user_id=user_id, vote_id=vote_id,
-            start_date=start_date, end_date=end_date, comment = comment
-        )
-        db.session.add(entry)
+        db.session.delete(entry)
+    
+    entry = OpinionsCalendar(
+        user_id=user_id, vote_id=vote_id,
+        start_date=start_date, end_date=end_date, comment = comment)
 
+    db.session.add(entry)
     db.session.commit()
 
     return "", 200
@@ -338,11 +336,10 @@ def save_opinion_map():
     entry = OpinionsMap.query.filter_by(user_id=user_id, vote_id=vote_id).first()
 
     if entry:
-        entry.opinion = area_index
-    else:
-        entry = OpinionsMap(user_id=user_id, vote_id=vote_id, opinion=area_index, comment = comment)
-        db.session.add(entry)
-
+        db.session.delete(entry)
+    
+    entry = OpinionsMap(user_id=user_id, vote_id=vote_id, opinion=area_index, comment = comment)
+    db.session.add(entry)
     db.session.commit()
 
     return "", 200
@@ -354,25 +351,34 @@ def save_form():
     vote_id = data["vote_id"]
     answers = data["answers"] 
 
+    answered_question_ids = set(map(int, answers.keys()))
+
+    FormResponse.query.filter(
+        FormResponse.user_id == user_id,
+        FormResponse.vote_id == vote_id,
+        ~FormResponse.question_id.in_(answered_question_ids)
+        ).delete(synchronize_session=False)
+
+
     for question_id, response_id in answers.items():
 
-        entry = FormResponse.query.filter_by(
-            user_id=user_id,
-            question_id=question_id
-        ).first()
 
-        if entry:
-            entry.response_id = response_id
-        else:
-            entry = FormResponse(
-                user_id=user_id,
-                vote_id=vote_id,
-                question_id=question_id,
-                response_id=response_id
-            )
-            db.session.add(entry)
+        FormResponse.query.filter_by(
+            user_id=user_id,
+            vote_id=vote_id,
+            question_id=question_id
+        ).delete()
+
+        entry = FormResponse(
+            user_id=user_id,
+            vote_id=vote_id,
+            question_id=question_id,
+            response_id=response_id
+        )
+        db.session.add(entry)
 
     db.session.commit()
+
 
     return "", 200
 
@@ -522,6 +528,16 @@ def form_summary_route():
 
     return jsonify(summary)
 
+@bp.route('/delete', methods=['POST'])
+def delete():
+    data = request.json
+    vote_id = data['vote_id']
+    vote = Vote.query.get(vote_id)
+    if vote:
+        db.session.delete(vote)
+        db.session.commit()
+    return "", 200
+
 @bp.route('/save_summary', methods=['POST'])
 def save_summary():
     data = request.json
@@ -551,86 +567,56 @@ def check_summary():
 
 @bp.route('/generate', methods=['POST'])
 def generate_text():
+
+    # # Test if Ollama is alive
+    # test_url = "https://hanka123-lama_kivy.hf.space/api/tags"
+    # res = requests.get(test_url)
+    # s = f"Status: {res.status_code}"
+    # c = f"Content: {res.text}"
+    # print(f"Status: {res.status_code}")
+    # print(f"Content: {res.text}")
+    # if res.status_code != 2:
+    #     return jsonify({"s": s, "c": c}), res.status_code
+
+    HF_TOKEN = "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"
+    url1 = "https://hanka123-lama-kivy.hf.space/api/generate"
+    url2 = "https://huggingface.co/spaces/hanka123/lama_kivy/proxy"
     data = request.json
     prompt = data.get('prompt', '')
+    system = data.get('system', '')
     try:
         response = requests.post(
-            "http://localhost:11434/api/generate",
-            json={"model": "mistral:7b", "prompt": prompt},
+            url1,
+            #headers = {"AUTHORIZATION": f"Bearer {HF_TOKEN}", "Content-Type": "application/json"},
+            json={"model": "hf.co/mradermacher/Llama-PLLuM-8B-instruct-GGUF:latest", "prompt": prompt, "system":system},
             stream=True
         )
+        print(response.status_code)
+        if response.status_code != 200:
+            error_msg = f"Upstream Error {response.status_code}: {response.text[:200]}"
+            print(error_msg) # Print to server console for debugging
+            return jsonify({"error": error_msg, "response": response}), 502 # 502 = Bad Gateway
 
         full_output = ""
         for line in response.iter_lines():
             if line:
-                chunk = json.loads(line.decode('utf-8'))
-                full_output += chunk.get("response", "")
+                try:
+                    # Decode line
+                    decoded_line = line.decode('utf-8')
+                    # Parse JSON
+                    chunk = json.loads(decoded_line)
+                    full_output += chunk.get("response", "")
+                except json.JSONDecodeError:
+                    print(f"Failed to parse JSON line: {line}")
+                    continue
 
-        if "Podsumowanie:" in full_output:
-            full_output = full_output.split("Podsumowanie:")[-1].strip()
-
-        #return {"summary": summary}
+        if "Summary:" in full_output:
+            full_output = full_output.split("Summary:")[-1].strip()
 
         return jsonify({"response": full_output}), 200
 
     except Exception as e:
+        print(f"Server Exception: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 
-#import torch
-#from transformers import AutoTokenizer, AutoModelForCausalLM
-
-
-#app = Flask(_name_)
-
-# --- CONFIGURATION ---
-#MODEL_ID = "hanka123/my_trained_model_lama" # Replace with your HF Hub ID
-#HF_TOKEN = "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" # Replace with your Hugging Face Access Token
-
-
-# 1. Load Tokenizer
-#tokenizer = AutoTokenizer.from_pretrained(
-#    MODEL_ID, 
-#    token=HF_TOKEN
-#)
-
-# 2. Load Model
-# device_map="auto" will automatically find your GPU. 
-# load_in_4bit=True requires 'bitsandbytes' and saves massive RAM.
-#model = AutoModelForCausalLM.from_pretrained(
-#    MODEL_ID,
-#    token=HF_TOKEN,
-#    device_map="auto", 
-#    torch_dtype=torch.float16,
-#    load_in_4bit=True  # Uncomment this line if you have low VRAM (requires bitsandbytes)
-#)
-
-
-
-#@bp.route('/generate', methods=['POST'])
-#def generate_text():
-#    try:
-#        data = request.json
-#        prompt = data.get('prompt', '')
-        
-#        if not prompt:
-#            return jsonify({'error': 'No prompt provided'}), 400
-
-        # Prepare inputs
-#        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-
-        # Generate output
-        # max_new_tokens controls how long the response is
-#        outputs = model.generate(
-#            **inputs, 
-#            max_new_tokens=200, 
-#            temperature=0.7
-#        )
-
-        # Decode output
-#        response_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-#        return jsonify({'response': response_text})
-
-#    except Exception as e:
-#        return jsonify({'error': str(e)}), 50

@@ -21,7 +21,10 @@ class OpinionsScreen(MDScreen):
     def show_opinions(self):
         opinions = self.vote_data['opinions']
         opinions_box = self.ids.opinion
+        i = 0
         for opinion in opinions:
+            i = i+1
+            opinions_box.add_widget(OpinionText(text = f'Opinia {i}:', font_style = "H5"))
             opinions_box.add_widget(OpinionText(text=opinion))
     
     def back(self):

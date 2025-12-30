@@ -9,7 +9,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from kivymd.uix.card import MDCard
 from kivy.properties import ObjectProperty
-from database_functions import find_admins_votes, check_backend_connection
+from database_functions import find_admins_votes, check_backend_connection, delete
 from kivy.core.window import Window
 from functions import show_popup
 
@@ -61,6 +61,13 @@ class AdminScreen(MDScreen):
     def show_stats(self, id, topic, description, type, end_date):
         App.get_running_app().current_vote_stats = {'id': id, 'topic': topic, 'description': description, 'type': type, 'end_date': end_date}
         self.manager.current = 'stats'
+
+    def delete_vote(self, card_widget):
+        vote_id = card_widget.vote_data['id']
+        delete(vote_id)
+        parent = card_widget.parent
+        if parent:
+            parent.remove_widget(card_widget)
         
     def back(self):
         self.manager.current = 'login'

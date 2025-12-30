@@ -82,8 +82,7 @@ class CreateVoteScreen(Screen):
         final_locations = []
         for town_box in self.ids.location_container.children:
             town_name = town_box.town_field.text.strip()
-            town_name = town_name.lower()
-            town_name = town_name.capitalize()
+            town_name = town_name.title()
             postal_code = town_box.postal_code_field.text.strip()
             if not town_name:
                 continue

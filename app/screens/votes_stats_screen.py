@@ -63,11 +63,12 @@ class VoteStatsScreen(MDScreen):
             else:
                 given_opinions_number = given_opinions_number or 0
                 no_responses = max(all_users_number - given_opinions_number, 0)
-                labels = ['Procent osób, którzy odpowiedzieli', 'Procent osób którzy nie odpowiedzieli']
+                labels = ['Procent osób, którzy odpowiedzieli', 'Procent osób, którzy nie odpowiedzieli']
                 sizes = [given_opinions_number, no_responses]
+                cols = ['#90EE90', '#F08080']
             fig, ax = plt.subplots()
             fig.patch.set_alpha(0) 
-            ax.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
+            ax.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90, colors=cols)
             ax.set_facecolor('none')
             ax.axis('off') 
 
@@ -143,20 +144,28 @@ class VoteStatsScreen(MDScreen):
                     summary = form_summary(vote_id)
                     self.ids.form_summary.clear_widgets()
 
+
+                    graph_box = self.ids.get('form_summary')
+
+                    graph_box.add_widget(MDLabel(text = "Podsumowanie odpowiedzi na pytania zamknięte:", halign= "center", theme_text_color= "Custom", font_style="H5"))
                     for item in summary:
                         question = item['question']
                         labels = [r["response"] for r in item["responses"]]
                         counts = [r["count"] for r in item["responses"]]
                         fig, ax = plt.subplots()
-                        ax.bar(labels, counts)
+                        ax.bar(labels, counts, color="#9370DB")
                         ax.set_title(question)
-                        ax.set_xlabel("Responses")
-                        ax.set_ylabel('Counts')
+                        ax.set_xlabel("Odpowiedzi")
+                        ax.set_ylabel('Liczba')
+                        
+
+                        ax.set_xticklabels(labels, rotation=90, ha='right')
+                        fig.subplots_adjust(bottom=0.35)
+
 
                         canvas = FigureCanvasKivyAgg(fig) 
                         canvas.size_hint_y = None
-                        canvas.height = 500
-                        graph_box = self.ids.get('form_summary')
+                        canvas.height = 800
 
                         if graph_box:
                             graph_box.add_widget(canvas)
@@ -169,6 +178,11 @@ class VoteStatsScreen(MDScreen):
             else:
                 show_popup("Internet", "Brak połączenia z serwerem")
 
+    def regenerate_summary(self):
+        self.loading = LoadingPopup() 
+        self.loading.open()
+
+        Thread(target=self._regenerate_summary).start()
                 
     def _generate_text_summary(self):
         vote_id = self.vote_data["id"]
@@ -191,11 +205,28 @@ class VoteStatsScreen(MDScreen):
 
         Clock.schedule_once(lambda dt: self._summary_finished(text))
 
+    def _regenerate_summary(self):
+        vote_id = self.vote_data["id"]
+        vote_opinions = text_summary(vote_id)
+        if not any(op.strip() for op in vote_opinions['opinions']):
+            text = "Nie oddano żadnych opinii"
+        else:
+            summary_text = generate_summary(
+                    vote_opinions['topic'],
+                    vote_opinions['description'],
+                    vote_opinions['opinions']
+                )
+            text = summary_text['response']
+        save_summary(vote_id, text)
+
+        Clock.schedule_once(lambda dt: self._summary_finished(text))
+
     def _summary_finished(self, text):
         self.loading.dismiss()
 
         summary_box = self.ids.summary_content_text
         summary_box.clear_widgets()
+        summary_box.add_widget(MDLabel(text = "Podsumowanie wszystkich oddanych opinii tekstowych:", halign= "center", theme_text_color= "Custom", font_style="H5"))
         summary_box.add_widget(SummaryText(text=text))
 
     def show_opinions(self):

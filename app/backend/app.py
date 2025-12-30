@@ -1,10 +1,10 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-#from flask_cors import CORS
+from flask_cors import CORS
 from routes import bp
 from config import Config
 from database import db
-from models import Admin
+from models import User, Admin, Vote, Location, Question, Response, OpinionsText, OpinionsCalendar, OpinionsMap, FormResponse
 import bcrypt
 
 #db = SQLAlchemy()
@@ -12,12 +12,12 @@ import bcrypt
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-    #CORS(app, resources={r"/api/*": {"origins": "*"}})
+    CORS(app, resources={r"/api/*": {"origins": "*"}})
     
     db.init_app(app)
     
     app.register_blueprint(bp, url_prefix='/api')
-    
+
     return app
 
     

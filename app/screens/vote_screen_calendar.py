@@ -42,21 +42,35 @@ class VoteScreenCalendar(MDScreen):
         date_picker.bind(on_save=self.on_dates_selected)
         date_picker.open()
 
+
     def on_dates_selected(self, instance, value, date_range):
         if date_range:
             self.start_date = date_range[0]
             self.end_date = date_range[-1]
             self.ids.opinion_input.text = f"{self.start_date} – {self.end_date}"
 
+    def check_dates(self, start_date, end_date):
+        if not (start_date and end_date):
+            return False, "Wybierz zakres dat!"
+        return True, ""
+
+
     def vote(self):
         user_id = self.user["user_id"]
         vote_id = self.current_vote["id"]
+        valid, message = self.check_dates(self.start_date, self.end_date)
+        if not valid:
+            return show_popup("Głosowanie kalendarz", message)
+        
         self.start_date = self.start_date.isoformat()
         self.end_date = self.end_date.isoformat()
+
         comment = self.ids.comment.text
         if check_backend_connection():
             save_opinion_calendar(user_id, vote_id, self.start_date, self.end_date, comment)
             save_form(user_id, vote_id, self.selected_answers)
+            show_popup("Opinia", "Zapisano opinię")
+            self.back()
         else:
             show_popup("Internet", "Brak połączenia z serwerem")
 

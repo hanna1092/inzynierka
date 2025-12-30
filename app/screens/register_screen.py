@@ -29,8 +29,7 @@ class RegisterScreen(MDScreen):
         street = street.lower()
         street = street.capitalize()
         town = self.ids.town_input.text
-        town = town.lower()
-        town = town.capitalize()
+        town = town.title()
         password = self.ids.password_input.text
         postal_code = self.ids.postal_code_input.text
         title = "Rejestracja"

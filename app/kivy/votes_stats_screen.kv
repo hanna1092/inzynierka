@@ -168,11 +168,19 @@
                     orientation: 'vertical'
                     size_hint_y: None
                     height: self.minimum_height
+                    spacing: "20dp"
 
                 MDRaisedButton:
                     text: 'Przeczytaj wszystkie opinie'
                     size_hint_x: 1
                     on_release: root.show_opinions()
+
+                MDRaisedButton:
+                    text: 'Wygeneruj ponownie podsumowanie'
+                    size_hint_y: None
+                    size_hint_x:1
+                    height: "40dp"
+                    on_release: root.regenerate_summary()
 
 
             MDSeparator:

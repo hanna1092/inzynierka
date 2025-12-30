@@ -1,7 +1,11 @@
 
 import requests
+import socket
 
-API_URL = "http://192.168.0.56:5000"  
+hostname = socket.gethostname()
+IPAddr = socket.gethostbyname(hostname)
+API_URL = "https://konsultacje-czeshucdcpg5cdac.germanywestcentral-01.azurewebsites.net"
+#API_URL = f"http://{IPAddr}:5000"  
 
 def safe_post(endpoint, payload):
     try:
@@ -99,23 +103,12 @@ def check_summary(vote_id):
     data = {'vote_id': vote_id}
     return safe_post("/api/check_summary", data)
 
-#def generate_summary(topic, description, opinions):
-    
-#    polish_prompt = """Przeanalizuj poniższe informacje z konsultacji społecznych i wygeneruj zwięzłe podsumowanie dyskusji w języku polskim. W odpowiedzi zachowaj poniższą strukturę
-    ### Temat projektu:
-#    {}
-    ### Opis projektu:
-#    {}
-    ### Opinie mieszkańców: 
-#    {}
-    ### Podsumowanie:
-#    {}"""
+def delete(vote_id):
+    data = {'vote_id': vote_id}
+    return safe_post("/api/delete", data)
 
-#    opinions_str = opinions if isinstance(opinions, str) else "\n".join(opinions)
-#    prompt = polish_prompt.format(topic, description, opinions_str, "")
 
-#    data = {'prompt': prompt}
-#    return safe_post("/api/generate", data)
+
 
 from tiktoken import get_encoding
 
@@ -152,38 +145,131 @@ def chunk_opinions_by_tokens(opinions, max_tokens=512, model_name="cl100k_base")
 
 
 def generate_summary(topic, description, opinions, max_tokens=512):
-    fragment_summaries = []
+   system = """
+       Jesteś asystentem specjalizującym się w podsumowywaniu opinii użytkowników.
+       Tworzysz krótkie, rzeczowe i neutralne podsumowania w języku polskim.
+       Wskazujesz najczęściej powtarzające się zalety i wady.
+       Nie dodajesz własnych opinii.
+       Odpowiadasz w trzeciej osobie liczby mnogiej.
+       Mówisz co myślą mieszkańcy.
+       Nie komentujesz tego co napisałeś.
+       """
 
-    for fragment in chunk_opinions_by_tokens(opinions, max_tokens=max_tokens):
-        fragment_text = "\n".join(fragment)
-        prompt = f"""Przeanalizuj poniższe opinie i wygeneruj zwięzłe, profesjonalne podsumowanie w płynnym języku polskim. Unikaj powtórzeń i kalk językowych. Odwołaj się tylko do poniższych opinii. W odpowiedzi zachowaj poniższą strukturę:
+   fragments = chunk_opinions_by_tokens(opinions, max_tokens=max_tokens)
+   fragment_summaries = []
 
-        ### Temat projektu:
-        {topic}
-        ### Opis projektu:
-        {description}
-        ### Opinie mieszkańców:
-        {fragment_text}
-        ### Podsumowanie:
-        """
-        data = {'prompt': prompt}
-        summary = safe_post("/api/generate", data)
-        fragment_summaries.append(summary['response'])
+   for fragment in fragments:
+       fragment_text = "\n".join(fragment)
+       prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie. 
+       Odwołaj się tylko do dostarczonych treści. Zachowaj strukturę:
 
-    if len(fragment_summaries)==1:
-        return {"response": fragment_summaries[0]}
-    else:
+        ## Temat projektu:
+       {topic}
+        ## Opis projektu:
+       {description}
+        ## Treść do analizy:
+       {fragment_text}
+        ## Podsumowanie:
+       """
+        
+       data = {'prompt': prompt, 'system': system}
+       summary = safe_post("/api/generate", data)
+       fragment_summaries.append(summary['response'])
 
-        combined_summaries = "\n".join(fragment_summaries)
-        final_prompt = f"""Połącz poniższe krótkie podsumowania w jedno zwięzłe podsumowanie całej konsultacji. Wygeneruj zwięzłe, profesjonalne podsumowanie w płynnym języku polskim. Unikaj powtórzeń i kalk językowych. W odpowiedzi zachowaj poniższą strukturę:
+   if len(fragment_summaries) == 1:
+       return {"response": fragment_summaries[0]}
+    
+    
+   return generate_summary(topic, description, fragment_summaries, max_tokens=max_tokens)
 
-        ### Temat projektu:
-        {topic}
-        ### Opis projektu:
-        {description}
-        ### Podsumowania fragmentów:
-        {combined_summaries}
-        ### Podsumowanie:
-        """
-        data = {'prompt': final_prompt}
-        return safe_post("/api/generate", data)
+
+#import requests
+#from tiktoken import get_encoding
+
+#HF_TOKEN = "TWÓJ_HF_TOKEN"  # Wstaw swój token Hugging Face
+#MODEL_URL = "https://api-inference.huggingface.co/models/mradermacher/Llama-PLLuM-8B-instruct"
+
+# Funkcja licząca tokeny
+#def count_tokens(text, model_name="cl100k_base"):
+#    encoding = get_encoding(model_name)
+#    return len(encoding.encode(text))
+
+# Chunkowanie opinii tak, aby nie przekroczyć max_tokens
+#def chunk_opinions_by_tokens(opinions, max_tokens=512, model_name="cl100k_base"):
+#    chunks = []
+#    current_chunk = []
+#    current_tokens = 0
+
+#    for opinion in opinions:
+#        opinion_tokens = count_tokens(opinion, model_name)
+        
+#        if current_tokens + opinion_tokens > max_tokens and current_chunk:
+#            chunks.append(current_chunk)
+#            current_chunk = []
+#            current_tokens = 0
+        
+#        current_chunk.append(opinion)
+#        current_tokens += opinion_tokens
+        
+        # Jeśli pojedynczy fragment przekracza limit, wyślij go osobno
+#        if current_tokens >= max_tokens:
+#            chunks.append(current_chunk)
+#            current_chunk = []
+#            current_tokens = 0
+
+#    if current_chunk:
+#        chunks.append(current_chunk)
+
+#    return chunks
+
+# Funkcja generująca podsumowanie
+#def generate_summary(topic, description, opinions, max_tokens=512):
+#    system = """
+#Jesteś asystentem specjalizującym się w podsumowywaniu opinii użytkowników.
+#Tworzysz krótkie, rzeczowe i neutralne podsumowania w języku polskim.
+#Wskazujesz najczęściej powtarzające się zalety i wady.
+#Nie dodajesz własnych opinii.
+#Odpowiadasz w trzeciej osobie liczby mnogiej.
+#Mówisz co myślą mieszkańcy.
+#Nie komentujesz tego co napisałeś.
+#"""
+
+#    fragments = chunk_opinions_by_tokens(opinions, max_tokens=max_tokens)
+#    fragment_summaries = []
+
+#    headers = {"Authorization": f"Bearer {HF_TOKEN}"}
+
+#    for fragment in fragments:
+#        fragment_text = "\n".join(fragment)
+#        prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie. 
+#Odwołaj się tylko do dostarczonych treści. Zachowaj strukturę:
+
+### Temat projektu:
+#{topic}
+### Opis projektu:
+#{description}
+### Treść do analizy:
+#{fragment_text}
+### Podsumowanie:
+#"""
+
+#        payload = {"inputs": prompt}
+#        response = requests.post(MODEL_URL, headers=headers, json=payload, timeout=60)
+#        response.raise_for_status()
+#        result = response.json()
+
+        # Różne modele HF mogą zwracać w 'generated_text' albo 'output_text'
+#        text = result[0].get('generated_text') or result[0].get('output_text') or ""
+#        fragment_summaries.append(text)
+
+#    if len(fragment_summaries) == 1:
+#        return {"response": fragment_summaries[0]}
+
+    # Rekurencja do połączenia fragmentów
+#    return generate_summary(topic, description, fragment_summaries, max_tokens=max_tokens)
+
+
+
+
+    
+
