@@ -4,8 +4,8 @@ import socket
 
 hostname = socket.gethostname()
 IPAddr = socket.gethostbyname(hostname)
-#API_URL = "https://konsultacje-czeshucdcpg5cdac.germanywestcentral-01.azurewebsites.net"
-API_URL = f"http://{IPAddr}:5000"  
+API_URL = "https://konsultacje-czeshucdcpg5cdac.germanywestcentral-01.azurewebsites.net"
+#API_URL = f"http://{IPAddr}:5000"  
 
 def safe_post(endpoint, payload):
     try:
