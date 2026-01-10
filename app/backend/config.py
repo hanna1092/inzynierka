@@ -19,6 +19,6 @@ connection_url = URL.create(
 
 class Config:
     SECRET_KEY = 'mysecretkey'
-    SQLALCHEMY_DATABASE_URI = connection_url
-    #SQLALCHEMY_DATABASE_URI = "sqlite:///database.db"
+    #SQLALCHEMY_DATABASE_URI = connection_url
+    SQLALCHEMY_DATABASE_URI = "sqlite:///database.db"
    
