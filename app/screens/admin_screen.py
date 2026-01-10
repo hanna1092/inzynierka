@@ -1,12 +1,6 @@
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
 from kivy.app import App
 from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
-from kivy.uix.popup import Popup
-from kivy.uix.label import Label
 from kivymd.uix.card import MDCard
 from kivy.properties import ObjectProperty
 from database_functions import find_admins_votes, check_backend_connection, delete
@@ -24,19 +18,6 @@ class AdminScreen(MDScreen):
             return
         else:
             self.show_votes()
-            #self.adjust_columns(Window.width)
-            #Window.bind(on_resize=self.on_window_resize)
-
-
-    #def on_window_resize(self, window, width, height):
-        #self.adjust_columns(width)
-
-    #def adjust_columns(self, width):
-    #    container = self.ids.votes_container
-    #    if width > 800: 
-    #        container.cols = 2
-    #    else:  
-    #        container.cols = 1
 
     def create_vote(self):
         self.manager.current = 'create'

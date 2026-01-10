@@ -2,7 +2,6 @@ from kivy.app import App
 from kivy.uix.screenmanager import Screen
 from kivy.lang import Builder
 from kivymd.uix.pickers import MDDatePicker
-from kivymd.uix.textfield import MDTextField
 from kivy.uix.boxlayout import BoxLayout
 from kivymd.uix.boxlayout import MDBoxLayout
 from database_functions import save_create_vote, check_backend_connection
@@ -269,7 +268,6 @@ class ResponseRow(BoxLayout):
 class MapWidget(MDBoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        #self.saved_polygons = []
         self.polygons_dict = {}
         self.saved_markers = []
         self.current_polygon = PolygonLayer([], self.ids.mapview)
@@ -293,7 +291,6 @@ class MapWidget(MDBoxLayout):
     def save_polygon(self):
         if not self.current_polygon.points:
             return
-        #self.saved_polygons.append(self.current_polygon)
         self.polygons_dict[self.next_index] = {'points': self.current_polygon.points,
             'layer': self.current_polygon}
         self.saved_markers.append(list(self.current_markers))
@@ -305,7 +302,6 @@ class MapWidget(MDBoxLayout):
         self.next_index +=1
 
     def delete_polygon(self):
-        #print(self.polygons_dict)
         if self.current_polygon.points:
             polygon_to_remove = self.current_polygon
             markers_to_remove = self.current_markers

@@ -29,7 +29,6 @@ class LoginScreen(MDScreen):
                     self.manager.current = 'user'
                 elif current_user.get('role') == 'admin':
                     self.manager.current = 'admin'
-            #print(App.get_running_app().current_user)
             else:
                 show_popup(title, "Nieprawidłowy e-mail lub hasło!")
         else:

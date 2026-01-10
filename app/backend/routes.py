@@ -15,8 +15,8 @@ def ping():
 @bp.route("/register", methods=["POST"])
 def register_user():
     data = request.json
-    #if User.query.filter_by(email=data['email']).first():
-    #    return jsonify({"error": "Email is already used"}), 400
+    if User.query.filter_by(email=data['email']).first():
+       return jsonify({"error": "Email is already used"}), 400
 
     hashed_password = bcrypt.hashpw(data['password'].encode('utf-8'), bcrypt.gensalt())
     user = User(
@@ -121,11 +121,14 @@ def find_votes():
     postal_code = data.get('postal_code')
 
     today = date.today()
+    print(today)
     votes = (
         Vote.query
         .filter(Vote.start_date <= today, Vote.end_date >= today)
         .all()
     )
+
+    print(len(votes))
 
     result = []
 
@@ -568,15 +571,6 @@ def check_summary():
 @bp.route('/generate', methods=['POST'])
 def generate_text():
 
-    # # Test if Ollama is alive
-    # test_url = "https://hanka123-lama_kivy.hf.space/api/tags"
-    # res = requests.get(test_url)
-    # s = f"Status: {res.status_code}"
-    # c = f"Content: {res.text}"
-    # print(f"Status: {res.status_code}")
-    # print(f"Content: {res.text}")
-    # if res.status_code != 2:
-    #     return jsonify({"s": s, "c": c}), res.status_code
 
     HF_TOKEN = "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"
     url1 = "https://hanka123-lama-kivy.hf.space/api/generate"
@@ -587,23 +581,21 @@ def generate_text():
     try:
         response = requests.post(
             url1,
-            #headers = {"AUTHORIZATION": f"Bearer {HF_TOKEN}", "Content-Type": "application/json"},
+            
             json={"model": "hf.co/mradermacher/Llama-PLLuM-8B-instruct-GGUF:latest", "prompt": prompt, "system":system},
             stream=True
         )
         print(response.status_code)
         if response.status_code != 200:
             error_msg = f"Upstream Error {response.status_code}: {response.text[:200]}"
-            print(error_msg) # Print to server console for debugging
-            return jsonify({"error": error_msg, "response": response}), 502 # 502 = Bad Gateway
+            print(error_msg) 
+            return jsonify({"error": error_msg, "response": response}), 502 
 
         full_output = ""
         for line in response.iter_lines():
             if line:
                 try:
-                    # Decode line
                     decoded_line = line.decode('utf-8')
-                    # Parse JSON
                     chunk = json.loads(decoded_line)
                     full_output += chunk.get("response", "")
                 except json.JSONDecodeError:

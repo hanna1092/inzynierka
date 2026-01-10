@@ -62,7 +62,7 @@
 
             MDGridLayout:
                 id: votes_container
-                cols: 1 if Window.width < 600 else 2
+                cols: 1 
                 adaptive_height: True
                 spacing: "20dp"
             
@@ -104,6 +104,6 @@
                 color: 0.7,0.7,0.7,1 
 
             MDRaisedButton:
-                text: 'Powrót'
+                text: 'Wyloguj'
                 size_hint_x:1
                 on_release: root.back()

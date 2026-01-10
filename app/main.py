@@ -10,7 +10,7 @@ from screens.votes_stats_screen import VoteStatsScreen
 from screens.vote_screen_calendar import VoteScreenCalendar
 from screens.vote_screen_map import VoteScreenMap
 from screens.opinions import OpinionsScreen
-#from database import init_db
+
 from kivy.lang import Builder
 
 
@@ -29,10 +29,7 @@ class App(MDApp):
         self.background_color ="#F1D9F1"
         
     def build(self):
-        #init_db()
-        Builder.load_file("kivy/widgets.kv")
         sm = ScreenManager()
-        #sm.add_widget(StartScreen(name='start'))
         sm.add_widget(LoginScreen(name='login'))
         sm.add_widget(VoteScreen(name='vote'))
         sm.add_widget(RegisterScreen(name='register'))

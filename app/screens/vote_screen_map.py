@@ -22,7 +22,6 @@ class VoteScreenMap(MDScreen):
     polygon_layers = []
     
     def on_pre_enter(self):
-        #self.ids.opinion_input.text = ""
         self.ids.comment.text = ""
         self.user = App.get_running_app().current_user
         self.current_vote = App.get_running_app().current_vote
@@ -40,9 +39,6 @@ class VoteScreenMap(MDScreen):
         self.polygon_layers = []
         self.area_points = []
         self.area_index = -1
-
-        #if "opinion_input" in self.ids:
-        #    self.ids.opinion_input.text = ""
 
 
         self.polygon_location = self.current_vote.get("polygon_location", {})
@@ -89,8 +85,6 @@ class VoteScreenMap(MDScreen):
     def draw_area(self):
        for key, polygon in self.polygon_location.items():
             area_coords = polygon['points']
-            #for lat, lon in area_coords:
-            #    add_marker(self.ids.mapview, lat, lon, "mapview/icons/kropka.png")
 
             polygon_layer = PolygonLayer(area_coords, self.ids.mapview)
             self.ids.mapview.add_layer(polygon_layer)

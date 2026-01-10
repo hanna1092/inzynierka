@@ -20,22 +20,6 @@ class UserScreen(MDScreen):
             self.manager.current = 'start'
         else:
             self.show_votes()
-        #    self.adjust_columns(Window.width)
-        #    Window.bind(on_resize=self.on_window_resize)
-
-
-    #def on_window_resize(self, window, width, height):
-    #    self.adjust_columns(width)
-
-    #def adjust_columns(self, width):
-    #    container = self.ids.votes_container
-    #    container2 = self.ids.change_votes_container
-    #    if width > 800: 
-    #        container.cols = 2
-    #        container2.cols = 2
-    #    else:  
-    #        container.cols = 1
-    #        container2.cols = 1
 
     def show_votes(self):
         town = self.current_user['town']

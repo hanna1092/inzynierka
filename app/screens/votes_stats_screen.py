@@ -29,7 +29,7 @@ from kivy.uix.modalview import ModalView
 from kivy.uix.image import Image
 import datetime
 from zoneinfo import ZoneInfo
-#from kivy_gradient import Gradient
+
 
 
 Builder.load_file("kivy/votes_stats_screen.kv")
@@ -43,7 +43,6 @@ class VoteStatsScreen(MDScreen):
         if not self.current_user or self.current_user.get('role') != 'admin':
             self.manager.current = 'start'
         else:
-            #self.ids.graph.clear_widgets()
             summary = self.ids.summary_content
             summary_text = self.ids.summary_content_text
             summary.clear_widgets()
@@ -186,7 +185,6 @@ class VoteStatsScreen(MDScreen):
                 
     def _generate_text_summary(self):
         vote_id = self.vote_data["id"]
-        #vote_opinions = text_summary(vote_id)
         exists = check_summary(vote_id)
         if exists['exists']:
             text = exists['summary']
@@ -255,11 +253,6 @@ class HeatMapLayer(MapLayer):
         self.mapview = mapview
         self.counts = counts
         self.locations = locations
-        #self.canvas_instructions = []
-
-    #def on_touch_down(self, touch):
-
-    #    return False
 
 
     def reposition(self):
@@ -271,7 +264,7 @@ class HeatMapLayer(MapLayer):
 
             for idx, coords in self.locations.items():
                 val = self.counts.get(idx, 0)
-                #print(val)
+                
                 intensity = val / max_val
                 r, g, b = intensity, 1-intensity, 0
                 Color(r, g, b, 0.6)
@@ -300,16 +293,10 @@ class HeatMapLayer(MapLayer):
 class MapStats(MapView):
     def __init__(self, lat, lon, **kwargs):
         super().__init__(**kwargs)
-        #self.lat = ObjectProperty(0)  
-        #self.lon = ObjectProperty(0)
-        #self.locations = locations
-        #locations_values = list(self.locations.values())[0]
-        #locations_list = list(locations_values['points'])
         self.lat = lat
         self.lon = lon 
-        #print(self.lon, self.lat)
         self.center_on(self.lat, self.lon)
-        #print(lon, lat)
+        
 
 class ZoomButtons(MDBoxLayout):
     def __init__(self, mapview, **kwargs):
@@ -386,14 +373,11 @@ class Calendar(CalendarWidget):
 class Legend(BoxLayout):
     min_value = NumericProperty(0)
     max_value = NumericProperty(1)
-    #low_label = StringProperty("")
-    #high_label = StringProperty("")
 
     def get_color(self, intensity):
         r = intensity
         g = 1 - intensity
         b = 0
-        #print(r,g,b,1)
         return (r, g, b, 1)
     
 

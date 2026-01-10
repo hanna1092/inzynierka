@@ -7,7 +7,7 @@ from database import db
 from models import User, Admin, Vote, Location, Question, Response, OpinionsText, OpinionsCalendar, OpinionsMap, FormResponse
 import bcrypt
 
-#db = SQLAlchemy()
+
 
 def create_app():
     app = Flask(__name__)

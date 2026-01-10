@@ -38,7 +38,6 @@ def verify_location(town, postal_code, streets = None):
             filter=filter_town_post
         )
         response_text = response.read().decode("utf-8")
-        #print(response_text)
 
         if "<gml:featureMember" not in response_text:
             return False, f"Town {town} or postal code {postal_code} are incorrect"
@@ -46,7 +45,6 @@ def verify_location(town, postal_code, streets = None):
         if streets:        
             available_streets = re.findall(r"<ms:ulica>(.*?)</ms:ulica>", response_text)
             available_streets = list(dict.fromkeys(filter(None, available_streets)))
-            #print(available_streets)
             wrong_streets = [s for s in streets if s not in available_streets]
             if wrong_streets:
                 return False, f"These streets are incorrect: {', '.join(wrong_streets)}"

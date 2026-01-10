@@ -109,42 +109,27 @@ def delete(vote_id):
 
 
 
-
-from tiktoken import get_encoding
-
-def count_tokens(text, model_name="cl100k_base"):
-    encoding = get_encoding(model_name)
-    return len(encoding.encode(text))
-
-
-def chunk_opinions_by_tokens(opinions, max_tokens=512, model_name="cl100k_base"):
+def chunk_opinions(opinions, max_chars=40000):
     chunks = []
     current_chunk = []
-    current_tokens = 0
+    current_length = 0
 
     for opinion in opinions:
-        opinion_tokens = count_tokens(opinion, model_name)
-        
-        if current_tokens + opinion_tokens > max_tokens and current_chunk:
+        op_len = len(opinion)
+        if current_length + op_len > max_chars and current_chunk:
             chunks.append(current_chunk)
             current_chunk = []
-            current_tokens = 0
+            current_length = 0
         
         current_chunk.append(opinion)
-        current_tokens += opinion_tokens
-        
-        if current_tokens >= max_tokens:
-            chunks.append(current_chunk)
-            current_chunk = []
-            current_tokens = 0
+        current_length += op_len
 
     if current_chunk:
         chunks.append(current_chunk)
-
     return chunks
 
 
-def generate_summary(topic, description, opinions, max_tokens=512):
+def generate_summary(topic, description, opinions):
    system = """
        Jesteś asystentem specjalizującym się w podsumowywaniu opinii użytkowników.
        Tworzysz krótkie, rzeczowe i neutralne podsumowania w języku polskim.
@@ -155,13 +140,24 @@ def generate_summary(topic, description, opinions, max_tokens=512):
        Nie komentujesz tego co napisałeś.
        """
 
-   fragments = chunk_opinions_by_tokens(opinions, max_tokens=max_tokens)
-   fragment_summaries = []
 
+   all_opinions_text = "\n".join(opinions)
+   if len(all_opinions_text) < 60000:
+    prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie.
+        ## Temat: {topic}
+        ## Opis: {description}
+        ## Opinie:
+        {all_opinions_text}
+        ## Podsumowanie:"""
+    data = {'prompt': prompt, 'system': system}
+    result = safe_post("/api/generate", data)
+    return {"response": result['response']}
+   
+   fragments = chunk_opinions(opinions, max_chars=40000)
+   fragment_summaries = []
    for fragment in fragments:
        fragment_text = "\n".join(fragment)
        prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie. 
-       Odwołaj się tylko do dostarczonych treści. Zachowaj strukturę:
 
         ## Temat projektu:
        {topic}
@@ -176,97 +172,12 @@ def generate_summary(topic, description, opinions, max_tokens=512):
        summary = safe_post("/api/generate", data)
        fragment_summaries.append(summary['response'])
 
-   if len(fragment_summaries) == 1:
-       return {"response": fragment_summaries[0]}
     
     
-   return generate_summary(topic, description, fragment_summaries, max_tokens=max_tokens)
+   return generate_summary(topic, description, fragment_summaries)
 
 
-#import requests
-#from tiktoken import get_encoding
 
-#HF_TOKEN = "TWÓJ_HF_TOKEN"  # Wstaw swój token Hugging Face
-#MODEL_URL = "https://api-inference.huggingface.co/models/mradermacher/Llama-PLLuM-8B-instruct"
-
-# Funkcja licząca tokeny
-#def count_tokens(text, model_name="cl100k_base"):
-#    encoding = get_encoding(model_name)
-#    return len(encoding.encode(text))
-
-# Chunkowanie opinii tak, aby nie przekroczyć max_tokens
-#def chunk_opinions_by_tokens(opinions, max_tokens=512, model_name="cl100k_base"):
-#    chunks = []
-#    current_chunk = []
-#    current_tokens = 0
-
-#    for opinion in opinions:
-#        opinion_tokens = count_tokens(opinion, model_name)
-        
-#        if current_tokens + opinion_tokens > max_tokens and current_chunk:
-#            chunks.append(current_chunk)
-#            current_chunk = []
-#            current_tokens = 0
-        
-#        current_chunk.append(opinion)
-#        current_tokens += opinion_tokens
-        
-        # Jeśli pojedynczy fragment przekracza limit, wyślij go osobno
-#        if current_tokens >= max_tokens:
-#            chunks.append(current_chunk)
-#            current_chunk = []
-#            current_tokens = 0
-
-#    if current_chunk:
-#        chunks.append(current_chunk)
-
-#    return chunks
-
-# Funkcja generująca podsumowanie
-#def generate_summary(topic, description, opinions, max_tokens=512):
-#    system = """
-#Jesteś asystentem specjalizującym się w podsumowywaniu opinii użytkowników.
-#Tworzysz krótkie, rzeczowe i neutralne podsumowania w języku polskim.
-#Wskazujesz najczęściej powtarzające się zalety i wady.
-#Nie dodajesz własnych opinii.
-#Odpowiadasz w trzeciej osobie liczby mnogiej.
-#Mówisz co myślą mieszkańcy.
-#Nie komentujesz tego co napisałeś.
-#"""
-
-#    fragments = chunk_opinions_by_tokens(opinions, max_tokens=max_tokens)
-#    fragment_summaries = []
-
-#    headers = {"Authorization": f"Bearer {HF_TOKEN}"}
-
-#    for fragment in fragments:
-#        fragment_text = "\n".join(fragment)
-#        prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie. 
-#Odwołaj się tylko do dostarczonych treści. Zachowaj strukturę:
-
-### Temat projektu:
-#{topic}
-### Opis projektu:
-#{description}
-### Treść do analizy:
-#{fragment_text}
-### Podsumowanie:
-#"""
-
-#        payload = {"inputs": prompt}
-#        response = requests.post(MODEL_URL, headers=headers, json=payload, timeout=60)
-#        response.raise_for_status()
-#        result = response.json()
-
-        # Różne modele HF mogą zwracać w 'generated_text' albo 'output_text'
-#        text = result[0].get('generated_text') or result[0].get('output_text') or ""
-#        fragment_summaries.append(text)
-
-#    if len(fragment_summaries) == 1:
-#        return {"response": fragment_summaries[0]}
-
-    # Rekurencja do połączenia fragmentów
-#    return generate_summary(topic, description, fragment_summaries, max_tokens=max_tokens)
 
 
 
