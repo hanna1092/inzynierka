@@ -26,10 +26,10 @@ from functions import show_popup
 from threading import Thread
 from kivy.clock import Clock
 from kivy.uix.modalview import ModalView
-from kivy.uix.image import Image
+from kivy.uix.widget import Widget
 import datetime
 from zoneinfo import ZoneInfo
-
+from kivy.utils import get_color_from_hex
 
 
 Builder.load_file("kivy/votes_stats_screen.kv")
@@ -67,7 +67,15 @@ class VoteStatsScreen(MDScreen):
                 cols = ['#90EE90', '#F08080']
             fig, ax = plt.subplots()
             fig.patch.set_alpha(0) 
-            ax.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90, colors=cols)
+            patches, texts, autotexts = ax.pie(sizes, labels=None, autopct='%1.1f%%', startangle=90, colors=cols)
+            ax.legend(
+                patches,
+                labels,
+                title="Status głosowania",
+                loc="upper center",
+                ncol=1,
+                bbox_to_anchor=(0.5, 0)
+            )
             ax.set_facecolor('none')
             ax.axis('off') 
 
@@ -112,12 +120,11 @@ class VoteStatsScreen(MDScreen):
                         locations_list = list(locations_values['points'])
                         mapview = MapStats(locations_list[0][0], locations_list[0][1])
                         heat_layer = HeatMapLayer(mapview, counts, locations)
-                        max_val = max(counts.values()) if counts else 1
-                        min_val = min(counts.values()) 
-                        if min_val == max_val:
-                            min_val = 0
+
+                        legend = Legend()
+                        legend.generate_legend(counts.values())
                         zoom_buttons = ZoomButtons(mapview)
-                        legend = Legend(min_value = min_val, max_value = max_val)
+
                         mapview.add_layer(heat_layer)
                         summary.add_widget(mapview)
                         summary.add_widget(zoom_buttons)
@@ -130,9 +137,8 @@ class VoteStatsScreen(MDScreen):
                         selected_days = {datetime.datetime.strptime(k, "%Y-%m-%d").date(): v 
                         for k, v in selected_days.items()}
                         calendar_widget = Calendar(selected_days = selected_days, year = 2025, month = 10)
-                        max_val = max(selected_days.values()) if selected_days else 1
-                        min_val = min(selected_days.values()) if selected_days else 0
-                        legend = Legend(min_value = min_val, max_value = max_val)
+                        legend = Legend()
+                        legend.generate_legend(selected_days.values())
                         summary.clear_widgets()
                         summary.add_widget(calendar_widget)
                         summary.add_widget(legend)
@@ -260,18 +266,34 @@ class HeatMapLayer(MapLayer):
         with self.canvas:
             if not self.locations:
                 return
-            max_val = max(self.counts.values()) if self.counts else 1
 
+            counts_set = set()
             for idx, coords in self.locations.items():
                 val = self.counts.get(idx, 0)
-                
-                intensity = val / max_val
-                r, g, b = intensity, 1-intensity, 0
-                Color(r, g, b, 0.6)
+                if val in counts_set:
+                    continue
+                else:
+                    counts_set.add(val)
+
+            counts_no_duplicates = list(counts_set)
+            sorted_counts = sorted(counts_no_duplicates)
+            if len(sorted_counts) > 5:
+                sorted_counts.pop()
+                top_vals = {val: i for i, val in enumerate(sorted_counts)}
+            else:
+                top_vals = {val: i for i, val in enumerate(sorted_counts)}
+            for idx, coords in self.locations.items():
+                val = self.counts.get(idx, 0)
+                if val == 0 or val not in top_vals:
+                    Color(0, 0, 0, 0.6)
+                else:
+                    colors_rgb = get_palette_rgba(top_vals[val])
+                    r, g, b, a = colors_rgb[0], colors_rgb[1], colors_rgb[2], colors_rgb[3]
+                    Color(r, g, b, a)
 
                 points = []
                 for lat, lon in coords['points']:
-                    
+
                     x, y = self.mapview.get_window_xy_from(lat, lon, self.mapview.zoom)
                     points.extend([x, y])
 
@@ -289,7 +311,7 @@ class HeatMapLayer(MapLayer):
         for i in range(0, len(points), 2):
             verts.extend([points[i], points[i+1], 0, 0])
         return verts
-    
+
 class MapStats(MapView):
     def __init__(self, lat, lon, **kwargs):
         super().__init__(**kwargs)
@@ -319,23 +341,24 @@ class Calendar(CalendarWidget):
         self.selected_days = selected_days or {}
 
         self.update_colors()
-    def get_color(self,count, max_val):
-        if count == 0:
-            return (1, 1, 1, 1) 
-        r = count / max_val
-        g = 1 - r
-        b = 0
-        return (r, g, b, 1)
+
     def update_colors(self):
         if not self.selected_days:
             return
 
-        max_val = max(self.selected_days.values()) or 1
         year = self.active_date[2]
         month = self.active_date[1]
         current_screen = self.sm.current_screen
         if not current_screen:
             return
+
+        selected_days_vals = list(set(self.selected_days.values()))
+        sorted_days_vals = sorted(selected_days_vals)
+        if len(sorted_days_vals) > 5:
+            sorted_days_vals.pop()
+            top_vals = {val: i for i, val in enumerate(sorted_days_vals)}
+        else:
+            top_vals = {val: i for i, val in enumerate(sorted_days_vals)}
 
         for widget in current_screen.walk():
             if not isinstance(widget, ToggleButton):
@@ -354,13 +377,13 @@ class Calendar(CalendarWidget):
 
             count = self.selected_days.get(date_obj, 0)
 
-            if count == 0:
+            if count == 0 or count not in top_vals:
                 widget.background_color = (1, 1, 1, 1)
                 widget.color = (0, 0, 0, 1)
             else:
-                widget.background_color = self.get_color(count, max_val)
+                widget.background_color = get_palette(top_vals[count])
                 widget.color = (0, 0, 0, 1)
- 
+
 
     def go_prev(self, inst):
         super().go_prev(inst)
@@ -370,17 +393,76 @@ class Calendar(CalendarWidget):
         super().go_next(inst)
         self.update_colors()
 
-class Legend(BoxLayout):
-    min_value = NumericProperty(0)
-    max_value = NumericProperty(1)
 
-    def get_color(self, intensity):
-        r = intensity
-        g = 1 - intensity
-        b = 0
-        return (r, g, b, 1)
-    
+class Legend(MDBoxLayout):
+    def generate_legend(self, votes_data):
+        self.ids.color_bar.clear_widgets()
+
+        votes_data_no_duplicates = list(set(votes_data))
+        sorted_votes = sorted(votes_data_no_duplicates)
+        total_count = len(sorted_votes)
+
+
+        for i, votes in enumerate(sorted_votes):
+            distance_from_top = total_count - 1 - i
+
+            if distance_from_top == 0: color_hex = get_palette(0)
+            elif distance_from_top == 1: color_hex = get_palette(1)
+            elif distance_from_top == 2: color_hex = get_palette(2)
+            elif distance_from_top == 3: color_hex = get_palette(3)
+            else: color_hex = get_palette(4)
+
+            segment_container = MDBoxLayout(orientation='vertical', spacing="2dp")
+
+            color_box = Widget(size_hint_y=None, height="20dp")
+            with color_box.canvas.before:
+                Color(rgba=get_color_from_hex(color_hex))
+                rect = Rectangle(pos=color_box.pos, size=color_box.size)
+
+            def update_rect(instance, value, r=rect):
+                r.pos = instance.pos
+                r.size = instance.size
+            color_box.bind(pos=update_rect, size=update_rect)
+
+            vote_label = MDLabel(
+                text=str(votes),
+                halign="center",
+                font_style="Caption",
+                theme_text_color="Secondary",
+                size_hint_y=None,
+                height="15dp"
+            )
+
+            segment_container.add_widget(color_box)
+            segment_container.add_widget(vote_label)
+
+            self.ids.color_bar.add_widget(segment_container)
 
 class SummaryText(MDLabel):
     text = StringProperty()
         
+
+def get_palette(idx):
+    palette = [
+        "#E74C3C",
+        "#3498DB",
+        "#2ECC71",
+        "#F1C40F",
+        "#95A5A6"
+    ]
+    if idx > len(palette) - 1:
+        return palette[len(palette) - 1]
+    return palette[idx]
+
+def get_palette_rgba(idx):
+    palette = {
+        0: [231/255, 76/255, 60/255, 0.6],
+        1: [52/255, 152/255, 219/255, 0.6],
+        2: [46/255, 204/255, 113/255, 0.6],
+        3: [241/255, 196/255, 15/255, 0.6],
+        4: [149/255, 165/255, 166/255, 0.6]
+    }
+
+    if idx > len(palette) - 1:
+        return palette[len(palette) - 1]
+    return palette[idx]

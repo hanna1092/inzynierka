@@ -2,7 +2,7 @@ from kivy.app import App
 from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivy.uix.popup import Popup
-from database_functions import find_votes, find_votes_cast, check_backend_connection
+from database_functions import find_votes, find_votes_cast, check_backend_connection, logout
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
 from kivy.properties import ObjectProperty, StringProperty
@@ -64,6 +64,7 @@ class UserScreen(MDScreen):
 
 
     def back(self):
+        logout()
         self.manager.current = 'login'
 
 class VoteCard(MDCard):

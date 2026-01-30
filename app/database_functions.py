@@ -2,6 +2,8 @@
 import requests
 import socket
 
+session = requests.Session()
+
 hostname = socket.gethostname()
 IPAddr = socket.gethostbyname(hostname)
 API_URL = "https://konsultacje-czeshucdcpg5cdac.germanywestcentral-01.azurewebsites.net"
@@ -9,7 +11,7 @@ API_URL = "https://konsultacje-czeshucdcpg5cdac.germanywestcentral-01.azurewebsi
 
 def safe_post(endpoint, payload):
     try:
-        resp = requests.post(f"{API_URL}{endpoint}", json=payload, timeout=10000)
+        resp = session.post(f"{API_URL}{endpoint}", json=payload, timeout=10000)
         resp.raise_for_status()
     
         return resp.json() if resp.content else None
@@ -107,9 +109,12 @@ def delete(vote_id):
     data = {'vote_id': vote_id}
     return safe_post("/api/delete", data)
 
+def logout():
+    return safe_post("/api/logout", "logout")
 
 
-def chunk_opinions(opinions, max_chars=40000):
+
+def chunk_opinions(opinions, max_chars=20000):
     chunks = []
     current_chunk = []
     current_length = 0
@@ -142,18 +147,9 @@ def generate_summary(topic, description, opinions):
 
 
    all_opinions_text = "\n".join(opinions)
-   if len(all_opinions_text) < 60000:
-    prompt = f"""Przeanalizuj poniższe teksty i wygeneruj podsumowanie.
-        ## Temat: {topic}
-        ## Opis: {description}
-        ## Opinie:
-        {all_opinions_text}
-        ## Podsumowanie:"""
-    data = {'prompt': prompt, 'system': system}
-    result = safe_post("/api/generate", data)
-    return {"response": result['response']}
    
-   fragments = chunk_opinions(opinions, max_chars=40000)
+   
+   fragments = chunk_opinions(opinions, max_chars=20000)
    fragment_summaries = []
    for fragment in fragments:
        fragment_text = "\n".join(fragment)

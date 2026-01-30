@@ -3,7 +3,7 @@ from kivymd.uix.screen import MDScreen
 from kivy.lang import Builder
 from kivymd.uix.card import MDCard
 from kivy.properties import ObjectProperty
-from database_functions import find_admins_votes, check_backend_connection, delete
+from database_functions import find_admins_votes, check_backend_connection, delete, logout
 from kivy.core.window import Window
 from functions import show_popup
 
@@ -51,6 +51,7 @@ class AdminScreen(MDScreen):
             parent.remove_widget(card_widget)
         
     def back(self):
+        logout()
         self.manager.current = 'login'
 
 class VoteStatsCard(MDCard):
