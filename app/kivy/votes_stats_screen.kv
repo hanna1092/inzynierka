@@ -2,13 +2,13 @@
     id: mapview
     zoom: 10
     size_hint_y: None
-    height: 600      
+    height: 600
 
 <ZoomButtons>
     orientation: "horizontal"
     size_hint_y: None
     height: self.minimum_height
-    spacing: 5 
+    spacing: 5
 
     MDIconButton:
         icon: "plus"
@@ -34,8 +34,8 @@
     height: 400
 
 <MonthYearLabel>:
-    color: 0, 0, 0, 1      
-    font_size: '20sp'      
+    color: 0, 0, 0, 1
+    font_size: '20sp'
     size_hint: (0.6, 0.1)
     text_size: self.size
     halign: "center"
@@ -47,17 +47,17 @@
     color: 0, 0, 0, 1
     size_hint: .1, .1
 
-#:import Gradient kivy_gradient.Gradient
+
 <Legend>:
     orientation: "vertical"
     size_hint_y: None
-    height: dp(70)
-    padding: dp(5)
+    height: dp(120)
+    padding: dp(10)
     spacing: dp(5)
 
     Label:
         id: title_label
-        text: "Legenda"
+        text: "Legenda - liczba oddanych głosów"
         size_hint_y: None
         height: dp(20)
         halign: "center"
@@ -65,34 +65,26 @@
         text_size: self.size
         color: app.color
 
-    Widget:
-        id: gradient_bar
+    # To tutaj Python doda kolorowe prostokąty
+    MDBoxLayout:
+        id: color_bar
+        orientation: "horizontal"
         size_hint_y: None
-        height: dp(20)
-        canvas.before:
-            Rectangle:
-                id: rect
-                pos: self.pos
-                size: self.size
-                texture: Gradient.horizontal(root.get_color(root.min_value/root.max_value),root.get_color(1))
+        height: dp(45)
+        spacing: dp(2)
 
+    # Etykiety opisowe
     MDBoxLayout:
         size_hint_y: None
         height: dp(20)
         MDLabel:
-            text: str(root.min_value)
+            text: "Minimum"
+            font_style: "Caption"
             halign: "left"
-            valign: "middle"
-            text_size: self.size
-            theme_text_color: "Custom"
-            text_color: app.color
         MDLabel:
-            text: str(root.max_value)
+            text: "Maksimum"
+            font_style: "Caption"
             halign: "right"
-            valign: "middle"
-            text_size: self.size
-            theme_text_color: "Custom"
-            text_color: app.color
 
 <SummaryText>
     text: root.text
@@ -191,7 +183,7 @@
                 id: graph
                 orientation: 'vertical'
                 size_hint_y: None
-                height: "400dp"
+                height: "700dp"
                 width: "400dp"
                 size_hint_x: 1
                 pos_hint: {"center_x": 0.5}
